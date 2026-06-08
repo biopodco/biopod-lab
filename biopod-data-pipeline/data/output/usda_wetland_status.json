@@ -1,0 +1,79 @@
+{
+  "dataset": "USDA PLANTS Wetland Status",
+  "site_name": "Cambridge, MA, USA",
+  "version": "1.0",
+  "date_collected": "2026-03-19",
+  "species_status": {
+    "Scirpus cyperinus": {
+      "scientific_name": "Scirpus cyperinus",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    },
+    "Typha latifolia": {
+      "scientific_name": "Typha latifolia",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    },
+    "Reynoutria japonica": {
+      "scientific_name": "Reynoutria japonica",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    },
+    "Eurybia divaricata": {
+      "scientific_name": "Eurybia divaricata",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    },
+    "Pseudognaphalium obtusifolium": {
+      "scientific_name": "Pseudognaphalium obtusifolium",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    },
+    "Phragmites australis": {
+      "scientific_name": "Phragmites australis",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    },
+    "Andropogon virginicus": {
+      "scientific_name": "Andropogon virginicus",
+      "wetland_indicator": null,
+      "is_wetland_species": null,
+      "source": "USDA PLANTS Database",
+      "note": "Species not found in USDA"
+    }
+  },
+  "wetland_confirmed": [],
+  "wetland_excluded": [],
+  "not_found_in_usda": [
+    "Scirpus cyperinus",
+    "Typha latifolia",
+    "Reynoutria japonica",
+    "Eurybia divaricata",
+    "Pseudognaphalium obtusifolium",
+    "Phragmites australis",
+    "Andropogon virginicus"
+  ],
+  "summary": {
+    "total_queried": 7,
+    "confirmed_wetland": 0,
+    "excluded_non_wetland": 0,
+    "not_found": 7
+  },
+  "next_steps": [
+    "Use wetland_confirmed list as authoritative species input to parametric system",
+    "Cross-reference nitrogen_fixation field with TRY trait 341 when CSV arrives",
+    "Feed into merge_agent.py to update master JSON"
+  ]
+}

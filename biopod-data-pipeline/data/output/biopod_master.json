@@ -1,0 +1,879 @@
+{
+  "dataset": "Biopod Master Ecological Database",
+  "site_name": "Cambridge, MA, USA",
+  "site_lat": 42.3601,
+  "site_lon": -71.0589,
+  "version": "1.0",
+  "date_built": "2026-03-19",
+  "species": {
+    "plants": [
+      {
+        "scientific_name": "Scirpus cyperinus",
+        "family": "Cyperaceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 2720171,
+        "zone": "pending_try_assignment",
+        "observed_lat": 42.376562,
+        "observed_lon": -71.323508,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      },
+      {
+        "scientific_name": "Typha latifolia",
+        "family": "Typhaceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 5289423,
+        "zone": "pending_try_assignment",
+        "observed_lat": 42.187089,
+        "observed_lon": -71.408591,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      },
+      {
+        "scientific_name": "Reynoutria japonica",
+        "family": "Polygonaceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 2889173,
+        "zone": "pending_try_assignment",
+        "observed_lat": 42.467946,
+        "observed_lon": -71.160374,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      },
+      {
+        "scientific_name": "Eurybia divaricata",
+        "family": "Asteraceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 5396125,
+        "zone": "pending_try_assignment",
+        "observed_lat": 42.250145,
+        "observed_lon": -71.147828,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      },
+      {
+        "scientific_name": "Pseudognaphalium obtusifolium",
+        "family": "Asteraceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 3101060,
+        "zone": "pending_try_assignment",
+        "observed_lat": 41.562014,
+        "observed_lon": -72.418739,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      },
+      {
+        "scientific_name": "Phragmites australis",
+        "family": "Poaceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 5290149,
+        "zone": "pending_try_assignment",
+        "observed_lat": 42.749697,
+        "observed_lon": -70.79713,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      },
+      {
+        "scientific_name": "Andropogon virginicus",
+        "family": "Poaceae",
+        "kingdom": "Plantae",
+        "organism_type": "plant",
+        "gbif_key": 2706080,
+        "zone": "pending_try_assignment",
+        "observed_lat": 41.558072,
+        "observed_lon": -72.419822,
+        "observed_country": "US",
+        "salinity_tolerance_ppt_min": null,
+        "salinity_tolerance_ppt_max": null,
+        "root_depth_mm": null,
+        "nitrogen_fixation": null,
+        "growth_form": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.85,
+        "confidence_reason": "GBIF primary global biodiversity database, peer-reviewed occurrence records",
+        "biopod_use": "plant_species_selection_by_zone"
+      }
+    ],
+    "fungi": [
+      {
+        "scientific_name": "Lentinus brumalis",
+        "family": "Polyporaceae",
+        "kingdom": "Fungi",
+        "organism_type": "fungus",
+        "gbif_key": 7838425,
+        "zone": "pending_spun_assignment",
+        "observed_lat": 42.448138,
+        "observed_lon": -71.086058,
+        "observed_country": "US",
+        "mycorrhizal_type": null,
+        "substrate_preference": null,
+        "hyphal_density": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.8,
+        "confidence_reason": "GBIF fungal records less complete than plant records \u2014 supplement with SPUN data",
+        "biopod_use": "fungal_community_by_zone"
+      },
+      {
+        "scientific_name": "Trametes cinnabarina",
+        "family": "Polyporaceae",
+        "kingdom": "Fungi",
+        "organism_type": "fungus",
+        "gbif_key": 9227816,
+        "zone": "pending_spun_assignment",
+        "observed_lat": 42.448463,
+        "observed_lon": -71.086189,
+        "observed_country": "US",
+        "mycorrhizal_type": null,
+        "substrate_preference": null,
+        "hyphal_density": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.8,
+        "confidence_reason": "GBIF fungal records less complete than plant records \u2014 supplement with SPUN data",
+        "biopod_use": "fungal_community_by_zone"
+      },
+      {
+        "scientific_name": "Cryptoporus volvatus",
+        "family": "Polyporaceae",
+        "kingdom": "Fungi",
+        "organism_type": "fungus",
+        "gbif_key": 5248035,
+        "zone": "pending_spun_assignment",
+        "observed_lat": 42.455109,
+        "observed_lon": -71.109471,
+        "observed_country": "US",
+        "mycorrhizal_type": null,
+        "substrate_preference": null,
+        "hyphal_density": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.8,
+        "confidence_reason": "GBIF fungal records less complete than plant records \u2014 supplement with SPUN data",
+        "biopod_use": "fungal_community_by_zone"
+      },
+      {
+        "scientific_name": "Trametes versicolor",
+        "family": "Polyporaceae",
+        "kingdom": "Fungi",
+        "organism_type": "fungus",
+        "gbif_key": 2548311,
+        "zone": "pending_spun_assignment",
+        "observed_lat": 42.450067,
+        "observed_lon": -71.086267,
+        "observed_country": "US",
+        "mycorrhizal_type": null,
+        "substrate_preference": null,
+        "hyphal_density": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.8,
+        "confidence_reason": "GBIF fungal records less complete than plant records \u2014 supplement with SPUN data",
+        "biopod_use": "fungal_community_by_zone"
+      },
+      {
+        "scientific_name": "Fomes fomentarius",
+        "family": "Polyporaceae",
+        "kingdom": "Fungi",
+        "organism_type": "fungus",
+        "gbif_key": 8068867,
+        "zone": "pending_spun_assignment",
+        "observed_lat": 42.428113,
+        "observed_lon": -71.348072,
+        "observed_country": "US",
+        "mycorrhizal_type": null,
+        "substrate_preference": null,
+        "hyphal_density": null,
+        "source": "GBIF Occurrence API",
+        "source_type": "database",
+        "confidence": 0.8,
+        "confidence_reason": "GBIF fungal records less complete than plant records \u2014 supplement with SPUN data",
+        "biopod_use": "fungal_community_by_zone"
+      }
+    ],
+    "total_plants": 7,
+    "total_fungi": 5,
+    "zone_assignment": "pending_TRY_data",
+    "source": "GBIF Occurrence API"
+  },
+  "species_traits": {
+    "try_database": {},
+    "wetland_filter": {
+      "Scirpus cyperinus": {
+        "scientific_name": "Scirpus cyperinus",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      },
+      "Typha latifolia": {
+        "scientific_name": "Typha latifolia",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      },
+      "Reynoutria japonica": {
+        "scientific_name": "Reynoutria japonica",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      },
+      "Eurybia divaricata": {
+        "scientific_name": "Eurybia divaricata",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      },
+      "Pseudognaphalium obtusifolium": {
+        "scientific_name": "Pseudognaphalium obtusifolium",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      },
+      "Phragmites australis": {
+        "scientific_name": "Phragmites australis",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      },
+      "Andropogon virginicus": {
+        "scientific_name": "Andropogon virginicus",
+        "wetland_indicator": null,
+        "is_wetland_species": null,
+        "source": "USDA PLANTS Database",
+        "note": "Species not found in USDA"
+      }
+    },
+    "confirmed_wetland": [],
+    "claude_ecology": {
+      "Scirpus cyperinus": {
+        "species": "Scirpus cyperinus",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": false,
+          "rate_kg_N_ha_yr": null,
+          "mechanism": null,
+          "reference": null
+        },
+        "phytoremediation": {
+          "overall_capacity": "moderate",
+          "urban_wetland_suitability": "high",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "cadmium_cd": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "zinc_zn": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "copper_cu": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "arsenic_as": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "chromium_cr": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            }
+          },
+          "notes": "Woolgrass performs primarily as a phytostabilizer in wetland systems with moderate metal tolerance, high wildlife value, and excellent establishment in urban fringe habitats."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      },
+      "Typha latifolia": {
+        "species": "Typha latifolia",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": false,
+          "rate_kg_N_ha_yr": null,
+          "mechanism": null,
+          "reference": null
+        },
+        "phytoremediation": {
+          "overall_capacity": "high",
+          "urban_wetland_suitability": "high",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "high",
+              "mechanism": "rhizofiltration",
+              "max_mg_kg": 2500
+            },
+            "cadmium_cd": {
+              "accumulation": "high",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 150
+            },
+            "zinc_zn": {
+              "accumulation": "high",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 1200
+            },
+            "copper_cu": {
+              "accumulation": "moderate",
+              "mechanism": "rhizofiltration",
+              "max_mg_kg": 450
+            },
+            "arsenic_as": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 80
+            },
+            "chromium_cr": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 120
+            }
+          },
+          "notes": "Typha latifolia is highly effective for urban wetland phytoremediation with robust metal accumulation in roots and rhizomes, particularly for Pb, Cd, and Zn, while tolerating contaminated conditions."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      },
+      "Reynoutria japonica": {
+        "species": "Reynoutria japonica",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": false,
+          "rate_kg_N_ha_yr": null,
+          "mechanism": null,
+          "reference": null
+        },
+        "phytoremediation": {
+          "overall_capacity": "moderate",
+          "urban_wetland_suitability": "low",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "moderate",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 450
+            },
+            "cadmium_cd": {
+              "accumulation": "high",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 25
+            },
+            "zinc_zn": {
+              "accumulation": "high",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 850
+            },
+            "copper_cu": {
+              "accumulation": "moderate",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 180
+            },
+            "arsenic_as": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 15
+            },
+            "chromium_cr": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 35
+            }
+          },
+          "notes": "While R. japonica shows moderate heavy metal accumulation capacity especially for Cd and Zn, its highly invasive nature makes it unsuitable for intentional use in urban wetland restoration despite phytoremediation potential."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      },
+      "Eurybia divaricata": {
+        "species": "Eurybia divaricata",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": false,
+          "rate_kg_N_ha_yr": null,
+          "mechanism": null,
+          "reference": null
+        },
+        "phytoremediation": {
+          "overall_capacity": "low",
+          "urban_wetland_suitability": "low",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "cadmium_cd": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "zinc_zn": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "copper_cu": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "arsenic_as": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "chromium_cr": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            }
+          },
+          "notes": "Eurybia divaricata is a woodland aster native to dry-mesic forests with no published studies on phytoremediation capacity or tolerance to wetland or heavy metal contaminated conditions."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      },
+      "Pseudognaphalium obtusifolium": {
+        "species": "Pseudognaphalium obtusifolium",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": false,
+          "rate_kg_N_ha_yr": null,
+          "mechanism": null,
+          "reference": null
+        },
+        "phytoremediation": {
+          "overall_capacity": "low",
+          "urban_wetland_suitability": "moderate",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "cadmium_cd": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "zinc_zn": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "copper_cu": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "arsenic_as": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "chromium_cr": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            }
+          },
+          "notes": "Pseudognaphalium obtusifolium is a non-N-fixing Asteraceae with no published phytoremediation studies, though it tolerates disturbed urban fringe habitats."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      },
+      "Phragmites australis": {
+        "species": "Phragmites australis",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": true,
+          "rate_kg_N_ha_yr": 35,
+          "mechanism": "free_living",
+          "reference": "Windham 2001"
+        },
+        "phytoremediation": {
+          "overall_capacity": "high",
+          "urban_wetland_suitability": "high",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "high",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 850
+            },
+            "cadmium_cd": {
+              "accumulation": "moderate",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 45
+            },
+            "zinc_zn": {
+              "accumulation": "high",
+              "mechanism": "phytoextraction",
+              "max_mg_kg": 620
+            },
+            "copper_cu": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 180
+            },
+            "arsenic_as": {
+              "accumulation": "moderate",
+              "mechanism": "rhizofiltration",
+              "max_mg_kg": 95
+            },
+            "chromium_cr": {
+              "accumulation": "moderate",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": 125
+            }
+          },
+          "notes": "P. australis demonstrates excellent heavy metal tolerance and accumulation capacity, particularly for Zn and Pb, with extensive rhizome systems that stabilize contaminated sediments in urban wetlands."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      },
+      "Andropogon virginicus": {
+        "species": "Andropogon virginicus",
+        "nitrogen_fixation": {
+          "fixes_nitrogen": false,
+          "rate_kg_N_ha_yr": null,
+          "mechanism": null,
+          "reference": null
+        },
+        "phytoremediation": {
+          "overall_capacity": "low",
+          "urban_wetland_suitability": "low",
+          "metals": {
+            "lead_pb": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "cadmium_cd": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "zinc_zn": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "copper_cu": {
+              "accumulation": "low",
+              "mechanism": "phytostabilisation",
+              "max_mg_kg": null
+            },
+            "arsenic_as": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            },
+            "chromium_cr": {
+              "accumulation": "unknown",
+              "mechanism": null,
+              "max_mg_kg": null
+            }
+          },
+          "notes": "Andropogon virginicus is a C4 grass adapted to dry upland sites with poor wetland tolerance and minimal documented heavy metal accumulation capacity, making it unsuitable for urban fringe marsh phytoremediation applications."
+        },
+        "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+        "source_type": "llm_training_recall",
+        "confidence": 0.65,
+        "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+        "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+      }
+    },
+    "nitrogen_fixers": [
+      "Phragmites australis"
+    ],
+    "high_remediators": [
+      "Typha latifolia",
+      "Phragmites australis"
+    ]
+  },
+  "fungal_community": {
+    "am_richness": 20.6353,
+    "am_rwr": 0.1326,
+    "interpretation": "low \u2014 recommend supplemental inoculation",
+    "source": "SPUN 2025"
+  },
+  "water_quality": {
+    "parameters": {
+      "stream_discharge_cfs": {
+        "value": 35.3,
+        "unit": "ft3/s",
+        "station": "SAUGUS RIVER AT SAUGUS IRONWORKS AT SAUGUS, MA",
+        "station_id": "01102345",
+        "timestamp": "2026-03-21T19:25:00.000-04:00",
+        "source": "USGS Instantaneous Values API",
+        "source_type": "live_sensor",
+        "confidence": 0.95,
+        "confidence_reason": "Direct sensor measurement, USGS calibrated monitoring station",
+        "biopod_use": "flow_velocity_structural_loading"
+      },
+      "gauge_height_ft": {
+        "value": 2.35,
+        "unit": "ft",
+        "station": "SAUGUS RIVER AT SAUGUS IRONWORKS AT SAUGUS, MA",
+        "station_id": "01102345",
+        "timestamp": "2026-03-21T19:25:00.000-04:00",
+        "source": "USGS Instantaneous Values API",
+        "source_type": "live_sensor",
+        "confidence": 0.95,
+        "confidence_reason": "Direct sensor measurement, USGS calibrated monitoring station",
+        "biopod_use": "tidal_range_buoyancy_design"
+      }
+    },
+    "source": "USGS Instantaneous Values API",
+    "note": "Live sensor data \u2014 values update in real time"
+  },
+  "hydrology": {
+    "parameters": [
+      {
+        "parameter": "channel_flow_velocity",
+        "value_min": 0.05,
+        "value_max": 0.3,
+        "value_typical": null,
+        "unit": "m/s",
+        "zone": "coastal",
+        "category": "hydrology",
+        "confidence": 1.0,
+        "confidence_reason": "Field measurements across multiple European salt marsh channels with replicated peer-reviewed validation.",
+        "source": "Christiansen et al., 2000, Estuarine, Coastal and Shelf Science",
+        "source_type": "peer_reviewed",
+        "verbatim_quote": null,
+        "biopod_use": "Determines flow rates through coastal wetland channel networks affecting nutrient distribution and sediment transport in parametric tidal models"
+      },
+      {
+        "parameter": "channel_flow_velocity_peak_tidal",
+        "value_min": 0.2,
+        "value_max": 0.5,
+        "value_typical": null,
+        "unit": "m/s",
+        "zone": "coastal",
+        "category": "hydrology",
+        "confidence": 1.0,
+        "confidence_reason": "Peak velocities measured during spring tides with replicated field data from established salt marsh system.",
+        "source": "French & Stoddart, 1992, Earth Surface Processes and Landforms",
+        "source_type": "peer_reviewed",
+        "verbatim_quote": null,
+        "biopod_use": "Defines maximum flow conditions during spring tides for sizing channel dimensions and predicting erosion thresholds in parametric coastal wetland design"
+      }
+    ],
+    "source": "Research Agent + peer-reviewed literature"
+  },
+  "materials": {
+    "mycelium": [
+      {
+        "parameter": "mycelium composite density",
+        "value_typical": 112,
+        "unit": "kg/m3",
+        "mycelium_species": null,
+        "substrate": null,
+        "treatment": null,
+        "growth_duration_days": null,
+        "zone": "all",
+        "category": "materials",
+        "verified": false,
+        "verbatim_quote": null,
+        "source": "Jones et al., 2020, Materials",
+        "doi": null,
+        "source_type": "peer_reviewed",
+        "confidence": 0.45,
+        "confidence_reason": "Abstract found but value not confirmed in available text",
+        "biopod_use": "mycelium_material_properties"
+      },
+      {
+        "parameter": "mycelium composite tensile strength",
+        "value_typical": 6.7,
+        "unit": "MPa",
+        "mycelium_species": null,
+        "substrate": null,
+        "treatment": null,
+        "growth_duration_days": null,
+        "zone": "all",
+        "category": "materials",
+        "verified": false,
+        "verbatim_quote": null,
+        "source": "Haneef et al., 2017, Scientific Reports",
+        "doi": null,
+        "source_type": "peer_reviewed",
+        "confidence": 0.45,
+        "confidence_reason": "Abstract found but value not confirmed in available text",
+        "biopod_use": "mycelium_material_properties"
+      },
+      {
+        "parameter": "mycelium hemp composite density",
+        "value_typical": 170,
+        "unit": "kg/m3",
+        "mycelium_species": null,
+        "substrate": null,
+        "treatment": null,
+        "growth_duration_days": null,
+        "zone": "all",
+        "category": "materials",
+        "verified": false,
+        "verbatim_quote": null,
+        "source": "Elsacker et al., 2020, Advanced Materials",
+        "doi": null,
+        "source_type": "peer_reviewed",
+        "confidence": 0.45,
+        "confidence_reason": "Abstract found but value not confirmed in available text",
+        "biopod_use": "mycelium_material_properties"
+      },
+      {
+        "parameter": "mycelium foam density",
+        "value_typical": 100,
+        "unit": "kg/m3",
+        "mycelium_species": null,
+        "substrate": null,
+        "treatment": null,
+        "growth_duration_days": null,
+        "zone": "all",
+        "category": "materials",
+        "verified": false,
+        "verbatim_quote": null,
+        "source": "Yang et al., 2017, Journal of Cleaner Production",
+        "doi": null,
+        "source_type": "peer_reviewed",
+        "confidence": 0.45,
+        "confidence_reason": "Abstract found but value not confirmed in available text",
+        "biopod_use": "mycelium_material_properties"
+      }
+    ],
+    "total_papers": 4,
+    "verified_count": 0,
+    "source": "Semantic Scholar + peer-reviewed literature"
+  },
+  "pending": {
+    "TRY_plant_traits": {
+      "status": "requested \u2014 awaiting email",
+      "will_fill": [
+        "species.plants[].salinity_tolerance_ppt_min",
+        "species.plants[].salinity_tolerance_ppt_max",
+        "species.plants[].root_depth_mm",
+        "species.plants[].nitrogen_fixation",
+        "species.plants[].growth_form",
+        "species.plants[].zone"
+      ]
+    },
+    "SPUN_AM_fungi": {
+      "status": "files downloaded \u2014 agent not run",
+      "will_fill": [
+        "species.fungi[].mycorrhizal_type",
+        "species.fungi[].am_richness_predicted",
+        "species.fungi[].rwr_predicted"
+      ]
+    },
+    "SoilGrids": {
+      "status": "not yet queried",
+      "will_fill": [
+        "soil.pH",
+        "soil.clay_percent",
+        "soil.organic_carbon_percent"
+      ]
+    }
+  },
+  "summary": {
+    "total_species": 12,
+    "total_parameters": 8,
+    "datasets_complete": 4,
+    "datasets_pending": 3,
+    "overall_confidence": "mixed \u2014 see individual records",
+    "ready_for_ui": true
+  },
+  "next_steps": [
+    "Load TRY CSV when received \u2192 run try_agent.py",
+    "Run spun_agent.py \u2192 fill fungal community data",
+    "Query SoilGrids API \u2192 add soil substrate data",
+    "Connect biopod_master.json to React UI",
+    "Use water_quality.salinity_ppt_estimated to drive zone classifier in parametric system"
+  ]
+}

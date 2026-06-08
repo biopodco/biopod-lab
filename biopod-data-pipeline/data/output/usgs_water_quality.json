@@ -1,0 +1,39 @@
+{
+  "dataset": "USGS Live Water Quality",
+  "site_name": "Cambridge, MA, USA",
+  "site_lat": 42.3601,
+  "site_lon": -71.0589,
+  "version": "1.0",
+  "date_collected": "2026-03-21",
+  "parameters": {
+    "stream_discharge_cfs": {
+      "value": 35.3,
+      "unit": "ft3/s",
+      "station": "SAUGUS RIVER AT SAUGUS IRONWORKS AT SAUGUS, MA",
+      "station_id": "01102345",
+      "timestamp": "2026-03-21T19:25:00.000-04:00",
+      "source": "USGS Instantaneous Values API",
+      "source_type": "live_sensor",
+      "confidence": 0.95,
+      "confidence_reason": "Direct sensor measurement, USGS calibrated monitoring station",
+      "biopod_use": "flow_velocity_structural_loading"
+    },
+    "gauge_height_ft": {
+      "value": 2.35,
+      "unit": "ft",
+      "station": "SAUGUS RIVER AT SAUGUS IRONWORKS AT SAUGUS, MA",
+      "station_id": "01102345",
+      "timestamp": "2026-03-21T19:25:00.000-04:00",
+      "source": "USGS Instantaneous Values API",
+      "source_type": "live_sensor",
+      "confidence": 0.95,
+      "confidence_reason": "Direct sensor measurement, USGS calibrated monitoring station",
+      "biopod_use": "tidal_range_buoyancy_design"
+    }
+  },
+  "next_steps": [
+    "Use salinity_ppt_estimated to assign zone",
+    "Use gauge_height for tidal range buoyancy",
+    "Use dissolved_oxygen for species viability filter"
+  ]
+}

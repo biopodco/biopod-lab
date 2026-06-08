@@ -1,0 +1,15 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Raw data (too large)
+biopod-data-pipeline/data/raw/
+*.tif
+
+# Mac
+.DS_Store
+
+# Node
+biopod-project/node_modules/

@@ -1,0 +1,32 @@
+[
+  {
+    "parameter": "channel_flow_velocity",
+    "value_min": 0.05,
+    "value_max": 0.3,
+    "value_typical": null,
+    "unit": "m/s",
+    "zone": "coastal",
+    "category": "hydrology",
+    "confidence": 1.0,
+    "confidence_reason": "Field measurements across multiple European salt marsh channels with replicated peer-reviewed validation.",
+    "source": "Christiansen et al., 2000, Estuarine, Coastal and Shelf Science",
+    "source_type": "peer_reviewed",
+    "verbatim_quote": null,
+    "biopod_use": "Determines flow rates through coastal wetland channel networks affecting nutrient distribution and sediment transport in parametric tidal models"
+  },
+  {
+    "parameter": "channel_flow_velocity_peak_tidal",
+    "value_min": 0.2,
+    "value_max": 0.5,
+    "value_typical": null,
+    "unit": "m/s",
+    "zone": "coastal",
+    "category": "hydrology",
+    "confidence": 1.0,
+    "confidence_reason": "Peak velocities measured during spring tides with replicated field data from established salt marsh system.",
+    "source": "French & Stoddart, 1992, Earth Surface Processes and Landforms",
+    "source_type": "peer_reviewed",
+    "verbatim_quote": null,
+    "biopod_use": "Defines maximum flow conditions during spring tides for sizing channel dimensions and predicting erosion thresholds in parametric coastal wetland design"
+  }
+]

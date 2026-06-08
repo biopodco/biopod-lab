@@ -1,0 +1,385 @@
+{
+  "dataset": "Claude Plants \u2014 LLM Ecology Recall",
+  "site_name": "Cambridge, MA, USA",
+  "version": "1.0",
+  "date_collected": "2026-03-21",
+  "method": "Anthropic Claude API (claude-sonnet-4-5) queried for phytoremediation and nitrogen fixation data. All values recalled from LLM training data. Confidence 0.65 \u2014 manual verification required before publication.",
+  "species_ecology": {
+    "Scirpus cyperinus": {
+      "species": "Scirpus cyperinus",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": false,
+        "rate_kg_N_ha_yr": null,
+        "mechanism": null,
+        "reference": null
+      },
+      "phytoremediation": {
+        "overall_capacity": "moderate",
+        "urban_wetland_suitability": "high",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "cadmium_cd": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "zinc_zn": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "copper_cu": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "arsenic_as": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "chromium_cr": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          }
+        },
+        "notes": "Woolgrass performs primarily as a phytostabilizer in wetland systems with moderate metal tolerance, high wildlife value, and excellent establishment in urban fringe habitats."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    },
+    "Typha latifolia": {
+      "species": "Typha latifolia",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": false,
+        "rate_kg_N_ha_yr": null,
+        "mechanism": null,
+        "reference": null
+      },
+      "phytoremediation": {
+        "overall_capacity": "high",
+        "urban_wetland_suitability": "high",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "high",
+            "mechanism": "rhizofiltration",
+            "max_mg_kg": 2500
+          },
+          "cadmium_cd": {
+            "accumulation": "high",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 150
+          },
+          "zinc_zn": {
+            "accumulation": "high",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 1200
+          },
+          "copper_cu": {
+            "accumulation": "moderate",
+            "mechanism": "rhizofiltration",
+            "max_mg_kg": 450
+          },
+          "arsenic_as": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 80
+          },
+          "chromium_cr": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 120
+          }
+        },
+        "notes": "Typha latifolia is highly effective for urban wetland phytoremediation with robust metal accumulation in roots and rhizomes, particularly for Pb, Cd, and Zn, while tolerating contaminated conditions."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    },
+    "Reynoutria japonica": {
+      "species": "Reynoutria japonica",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": false,
+        "rate_kg_N_ha_yr": null,
+        "mechanism": null,
+        "reference": null
+      },
+      "phytoremediation": {
+        "overall_capacity": "moderate",
+        "urban_wetland_suitability": "low",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "moderate",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 450
+          },
+          "cadmium_cd": {
+            "accumulation": "high",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 25
+          },
+          "zinc_zn": {
+            "accumulation": "high",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 850
+          },
+          "copper_cu": {
+            "accumulation": "moderate",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 180
+          },
+          "arsenic_as": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 15
+          },
+          "chromium_cr": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 35
+          }
+        },
+        "notes": "While R. japonica shows moderate heavy metal accumulation capacity especially for Cd and Zn, its highly invasive nature makes it unsuitable for intentional use in urban wetland restoration despite phytoremediation potential."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    },
+    "Eurybia divaricata": {
+      "species": "Eurybia divaricata",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": false,
+        "rate_kg_N_ha_yr": null,
+        "mechanism": null,
+        "reference": null
+      },
+      "phytoremediation": {
+        "overall_capacity": "low",
+        "urban_wetland_suitability": "low",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "cadmium_cd": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "zinc_zn": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "copper_cu": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "arsenic_as": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "chromium_cr": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          }
+        },
+        "notes": "Eurybia divaricata is a woodland aster native to dry-mesic forests with no published studies on phytoremediation capacity or tolerance to wetland or heavy metal contaminated conditions."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    },
+    "Pseudognaphalium obtusifolium": {
+      "species": "Pseudognaphalium obtusifolium",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": false,
+        "rate_kg_N_ha_yr": null,
+        "mechanism": null,
+        "reference": null
+      },
+      "phytoremediation": {
+        "overall_capacity": "low",
+        "urban_wetland_suitability": "moderate",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "cadmium_cd": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "zinc_zn": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "copper_cu": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "arsenic_as": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "chromium_cr": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          }
+        },
+        "notes": "Pseudognaphalium obtusifolium is a non-N-fixing Asteraceae with no published phytoremediation studies, though it tolerates disturbed urban fringe habitats."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    },
+    "Phragmites australis": {
+      "species": "Phragmites australis",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": true,
+        "rate_kg_N_ha_yr": 35,
+        "mechanism": "free_living",
+        "reference": "Windham 2001"
+      },
+      "phytoremediation": {
+        "overall_capacity": "high",
+        "urban_wetland_suitability": "high",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "high",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 850
+          },
+          "cadmium_cd": {
+            "accumulation": "moderate",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 45
+          },
+          "zinc_zn": {
+            "accumulation": "high",
+            "mechanism": "phytoextraction",
+            "max_mg_kg": 620
+          },
+          "copper_cu": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 180
+          },
+          "arsenic_as": {
+            "accumulation": "moderate",
+            "mechanism": "rhizofiltration",
+            "max_mg_kg": 95
+          },
+          "chromium_cr": {
+            "accumulation": "moderate",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": 125
+          }
+        },
+        "notes": "P. australis demonstrates excellent heavy metal tolerance and accumulation capacity, particularly for Zn and Pb, with extensive rhizome systems that stabilize contaminated sediments in urban wetlands."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    },
+    "Andropogon virginicus": {
+      "species": "Andropogon virginicus",
+      "nitrogen_fixation": {
+        "fixes_nitrogen": false,
+        "rate_kg_N_ha_yr": null,
+        "mechanism": null,
+        "reference": null
+      },
+      "phytoremediation": {
+        "overall_capacity": "low",
+        "urban_wetland_suitability": "low",
+        "metals": {
+          "lead_pb": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "cadmium_cd": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "zinc_zn": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "copper_cu": {
+            "accumulation": "low",
+            "mechanism": "phytostabilisation",
+            "max_mg_kg": null
+          },
+          "arsenic_as": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          },
+          "chromium_cr": {
+            "accumulation": "unknown",
+            "mechanism": null,
+            "max_mg_kg": null
+          }
+        },
+        "notes": "Andropogon virginicus is a C4 grass adapted to dry upland sites with poor wetland tolerance and minimal documented heavy metal accumulation capacity, making it unsuitable for urban fringe marsh phytoremediation applications."
+      },
+      "source": "Anthropic Claude API (claude-sonnet-4-5) training knowledge recall",
+      "source_type": "llm_training_recall",
+      "confidence": 0.65,
+      "confidence_reason": "Recalled from LLM training data \u2014 verify against primary literature before publication",
+      "biopod_use": "species_selection_by_remediation_goal + nitrogen_budget_calculation"
+    }
+  },
+  "nitrogen_fixers": [
+    "Phragmites australis"
+  ],
+  "high_remediators": [
+    "Typha latifolia",
+    "Phragmites australis"
+  ],
+  "summary": {
+    "total_species": 7,
+    "nitrogen_fixers": 1,
+    "high_remediators": 2,
+    "confidence_all": 0.65
+  },
+  "next_steps": [
+    "Verify N-fixers against USDA PLANTS NitrogenFixation field",
+    "Verify phytoremediation against primary literature",
+    "Register at phytodb.org when site is back online",
+    "Run merge_agent.py to include in biopod_master.json"
+  ]
+}

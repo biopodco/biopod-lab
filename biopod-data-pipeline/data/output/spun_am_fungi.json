@@ -1,0 +1,50 @@
+{
+  "dataset": "SPUN AM Fungi Spatial Predictions",
+  "site_name": "Cambridge, MA, USA",
+  "site_lat": 42.3601,
+  "site_lon": -71.0589,
+  "version": "1.0",
+  "date_collected": "2026-03-19",
+  "fungal_type": "AM (Arbuscular Mycorrhizal)",
+  "layers_sampled": {
+    "am_richness_predicted": {
+      "value": 20.6353,
+      "unit": "species_count",
+      "description": "Predicted AM fungal species richness",
+      "source": "SPUN Mycorrhizal Spatial Maps, 2025",
+      "source_type": "database",
+      "confidence": 0.82,
+      "confidence_reason": "SPUN predictive model based on global soil sampling data, February 2025 release",
+      "biopod_use": "fungal_diversity_substrate_design"
+    },
+    "am_rwr_predicted": {
+      "value": 0.1326,
+      "unit": "index_0_to_1",
+      "description": "AM fungal relative weighted range \u2014 abundance proxy",
+      "source": "SPUN Mycorrhizal Spatial Maps, 2025",
+      "source_type": "database",
+      "confidence": 0.82,
+      "confidence_reason": "SPUN predictive model based on global soil sampling data, February 2025 release",
+      "biopod_use": "mycorrhizal_inoculation_potential"
+    },
+    "am_richness_extrapolation": {
+      "value": 1.0,
+      "unit": "confidence_index",
+      "description": "Extrapolation confidence for richness prediction",
+      "source": "SPUN Mycorrhizal Spatial Maps, 2025",
+      "source_type": "database",
+      "confidence": 0.82,
+      "confidence_reason": "SPUN predictive model based on global soil sampling data, February 2025 release",
+      "biopod_use": "data_quality_flag"
+    }
+  },
+  "interpretation": {
+    "am_richness_category": "low \u2014 recommend supplemental inoculation",
+    "biopod_recommendation": "Low AM diversity at site \u2014 include commercial mycorrhizal inoculant in Biopod substrate mix."
+  },
+  "next_steps": [
+    "Merge with GBIF plant species list",
+    "Match AM fungi richness to plant species requirements",
+    "Use richness value to parameterise substrate inoculation density"
+  ]
+}
