@@ -6,7 +6,7 @@ import { prepareHull, meshVolume, meshSurfaceArea } from "./geometry/measure"
 import { MYCELIUM, floatState, settleFloat, floatingMass, myceliumDensity } from "./physics/buoyancy"
 import { LOAD_CONFIG } from "./config/loads"
 import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
-import { autoCupRadius, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
+import { autoCupRadius, autoFlatTop, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
 import { growthFormFor } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants } from "./components/Scene"
@@ -91,12 +91,18 @@ export default function App() {
   const autoRadius = autoCupRadius(selectedPlant, growthForm)
   const cupCount   = planterManual ? manualCups.count  : morphParams.m
   const cupRadius  = planterManual ? manualCups.radius : autoRadius
-  const cupLayout  = useMemo(() => layoutCups(morphParams, POD_RADIUS, cupCount, cupRadius, !planterManual),
-    [morphParams, cupCount, cupRadius, planterManual])
+  // Too steep a top for clean cups → a small automatic flat top. podParams is
+  // what the pod is actually built from; the Flat top slider keeps the user's value.
+  const autoFlat  = useMemo(() => autoFlatTop(morphParams, POD_RADIUS, cupCount, cupRadius),
+    [morphParams, cupCount, cupRadius])
+  const podParams = useMemo(() => autoFlat?.auto ? { ...morphParams, flatTop: autoFlat.flatTop } : morphParams,
+    [morphParams, autoFlat])
+  const cupLayout  = useMemo(() => layoutCups(podParams, POD_RADIUS, cupCount, cupRadius, !planterManual),
+    [podParams, cupCount, cupRadius, planterManual])
 
   // Outer hull (no cups): the waterline is solved on it, with the cups'
   // contents counted as part of the floating mass.
-  const hullGeometry = useMemo(() => buildGeometry(morphParams, POD_RADIUS, [], segments), [morphParams, segments])
+  const hullGeometry = useMemo(() => buildGeometry(podParams, POD_RADIUS, [], segments), [podParams, segments])
   const hull         = useMemo(() => prepareHull(hullGeometry), [hullGeometry])
 
   // Cups and waterline depend on each other (cup depth follows the waterline;
@@ -112,7 +118,7 @@ export default function App() {
       c => floatingMass({ hullVolume: hull.volume, materialVolume: hull.volume - voidScale * cupVoidEstimate(c),
                           cupCount: c.length, growthForm, dryDensity: mycelium.density, saturation }).total,
       5).cups
-    const carve = (c) => c.length ? buildGeometry(morphParams, POD_RADIUS, c, segments) : hullGeometry
+    const carve = (c) => c.length ? buildGeometry(podParams, POD_RADIUS, c, segments) : hullGeometry
     let c = settle(1), g = carve(c)
     const estimate = cupVoidEstimate(c)
     if (!planterManual && estimate > 0) {
@@ -120,7 +126,7 @@ export default function App() {
       g.dispose(); g = carve(c)
     }
     return { cups: c, geometry: g }
-  }, [hull, hullGeometry, morphParams, segments, salinity, cupLayout, planterManual, manualCups.depth,
+  }, [hull, hullGeometry, podParams, segments, salinity, cupLayout, planterManual, manualCups.depth,
       indicator, growthForm, mycelium.density, saturation])
 
   // Stats from the real (cut) mesh; the final waterline uses the same mass.
@@ -438,7 +444,7 @@ export default function App() {
 
         <Accordion id="caps" title="Flat caps" acc={rightAcc}>
           <MorphSlider label="Flat top" value={morphParams.flatTop} min={0} max={1} step={0.05}
-            desc="Flatten top surface → planting platform"
+            desc={autoFlat?.auto ? `Auto ${autoFlat.flatTop.toFixed(2)} while planter holes are on` : "Flatten top surface → planting platform"}
             onChange={v => setParam("flatTop",v)}/>
           <MorphSlider label="Flat bottom" value={morphParams.flatBottom} min={0} max={1} step={0.05}
             desc="Flatten bottom → water contact surface"
@@ -467,6 +473,13 @@ export default function App() {
             disabled={!planterManual}
             desc={planterManual ? "Depth below the cup rim" : `Auto · ${indicator} water affinity`}
             onChange={v => setManualCups(c => ({...c, depth: v}))}/>
+          {autoFlat && (
+            <div className="planter-note">
+              Top too steep for clean cups ({Math.round(autoFlat.slopeDeg)}°)
+              {autoFlat.auto && ` — auto flat top ${autoFlat.flatTop.toFixed(2)} applied`}
+              {autoFlat.partial && `; cups still meet the slope (Flat top ≥ ${autoFlat.needed.toFixed(2)} for clean wells)`}
+            </div>
+          )}
         </Accordion>
 
         {/* EXPORT */}
@@ -477,12 +490,12 @@ export default function App() {
             <span className="density-value">3D file</span>
           </button>
           <button className="density-btn" style={{marginBottom:4}}
-            onClick={() => exportSVGNet(morphParams, POD_RADIUS, "biopod_net.svg")}>
+            onClick={() => exportSVGNet(podParams, POD_RADIUS, "biopod_net.svg")}>
             <span>SVG net</span>
             <span className="density-value">laser cut</span>
           </button>
           <button className="density-btn"
-            onClick={() => exportGCode(morphParams, POD_RADIUS, "biopod.gcode")}>
+            onClick={() => exportGCode(podParams, POD_RADIUS, "biopod.gcode")}>
             <span>G-code</span>
             <span className="density-value">CNC / print</span>
           </button>

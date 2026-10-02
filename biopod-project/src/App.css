@@ -407,6 +407,14 @@ body {
 .morph-row.disabled input[type="range"] { cursor: default; opacity: 0.45; }
 .morph-row.disabled .morph-value       { color: var(--text-secondary); }
 
+.planter-note {
+  font-size: 8px;
+  font-style: italic;
+  color: var(--soft-silt);
+  line-height: 1.35;
+  margin-top: 4px;
+}
+
 /* ── Draft indicator ── */
 .draft-indicator {
   height: 28px;

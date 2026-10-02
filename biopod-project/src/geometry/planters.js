@@ -26,21 +26,53 @@ export function layoutCups(params, radius, count, cupRadius, clampToSpacing) {
     const theta = phase + k * step
     const [ex, ey] = hullPoint(params, radius, theta, 0)
     const rho = AFFINITY_CONFIG.ringFraction * Math.hypot(ex, ey)
-    // Find the top-hemisphere latitude whose horizontal distance equals rho.
-    let lo = 0, hi = Math.PI / 2
-    for (let i = 0; i < 40; i++) {
-      const mid = (lo + hi) / 2
-      const [x, y] = hullPoint(params, radius, theta, mid)
-      if (Math.hypot(x, y) > rho) lo = mid; else hi = mid
-    }
-    const top    = hullPoint(params, radius, theta, lo)[2]
-    const bottom = hullPoint(params, radius, theta, -lo)[2]
+    const { top, bottom } = surfaceAt(params, radius, theta, rho)
     let r = cupRadius
     if (clampToSpacing && count > 1)
       r = Math.min(r, AFFINITY_CONFIG.maxRadiusOfChord * 2 * rho * Math.sin(Math.PI / count))
     cups.push({ x: rho * Math.cos(theta), y: rho * Math.sin(theta), top, bottom, radius: r })
   }
   return cups
+}
+
+// Top and underside heights of the hull at horizontal distance `rho` along
+// direction `theta`: find the top-hemisphere latitude at that distance.
+export function surfaceAt(params, radius, theta, rho) {
+  let lo = 0, hi = Math.PI / 2
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2
+    const [x, y] = hullPoint(params, radius, theta, mid)
+    if (Math.hypot(x, y) > rho) lo = mid; else hi = mid
+  }
+  return { top: hullPoint(params, radius, theta, lo)[2], bottom: hullPoint(params, radius, theta, -lo)[2] }
+}
+
+// When the top is too steep where the cups sit, a flat top lets them be cut
+// as clean wells. Returns null if no change is needed (feature off, no cups,
+// gentle slope, or the user's own flat top already reaches every cup), else
+//   { flatTop, auto, needed, slopeDeg, partial }
+//   flatTop: value to build with · auto: we raised it · needed: value for
+//   fully clean wells · partial: flatTop < needed (capped at maxFlatTop).
+export function autoFlatTop(params, radius, count, cupRadius) {
+  const cfg = AFFINITY_CONFIG.autoFlatTop
+  if (!cfg.enabled || count < 1) return null
+  let maxSlope = 0, plateauZ = Infinity
+  for (const c of layoutCups(params, radius, count, cupRadius, true)) {
+    const theta = Math.atan2(c.y, c.x), rho = Math.hypot(c.x, c.y)
+    const zIn  = surfaceAt(params, radius, theta, Math.max(0, rho - c.radius)).top
+    const zOut = surfaceAt(params, radius, theta, rho + c.radius).top
+    maxSlope = Math.max(maxSlope, (zIn - zOut) / (2 * c.radius))
+    // the plateau must reach past the soft rim plus a wall's thickness
+    const edge = rho + c.radius * (1 + AFFINITY_CONFIG.rimWidth) + cfg.wallMargin
+    plateauZ = Math.min(plateauZ, surfaceAt(params, radius, theta, edge).top)
+  }
+  if (maxSlope <= cfg.maxSlope) return null
+  // hullPoint clamps the top at  radius · stretchY · (1 − 0.8 · flatTop)
+  const needed = Math.min(1, (1 - plateauZ / (radius * params.stretchY)) / 0.8)
+  if (needed <= params.flatTop) return null
+  const flatTop = Math.max(params.flatTop, Math.min(cfg.maxFlatTop, needed))
+  return { flatTop, auto: flatTop > params.flatTop, needed,
+           slopeDeg: Math.atan(maxSlope) * 180 / Math.PI, partial: needed > flatTop + 1e-6 }
 }
 
 // Give each cup its floor height. Auto: from water affinity (cup floor =

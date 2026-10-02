@@ -53,6 +53,13 @@ export const AFFINITY_CONFIG = {
   ringFraction: 0.4,
   // Width of the soft rim blending the cup wall into the pod surface, × cup radius.
   rimWidth: 0.35,
+
+  // Steep tops make cups break through the side as notches. When the top
+  // slope across any cup exceeds maxSlope (rise/run; 0.35 ≈ 19°), a flat top
+  // is applied automatically, just low enough to reach past each cup's rim,
+  // but never more than maxFlatTop (same 0–1 scale as the Flat top slider).
+  // wallMargin (m): material kept between a cup's rim and the plateau edge.
+  autoFlatTop: { enabled: true, maxSlope: 0.35, maxFlatTop: 0.5, wallMargin: 0.03 },
 }
 
 export function affinityFor(indicator) {
