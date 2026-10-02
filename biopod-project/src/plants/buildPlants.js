@@ -1,0 +1,295 @@
+import * as THREE from "three"
+import { seededRandom } from "./random"
+
+// ═══════════════════════════════════════════════════════════════
+//  PLANT VISUALS · tuning knobs   (metres, pod-local frame, z up)
+// ═══════════════════════════════════════════════════════════════
+export const PLANT_CONFIG = {
+  maxLeaves: 600,         // cap across ALL cups (leaves per cup = maxLeaves / cups)
+  swayAmplitude: 0.035,   // m of tip movement
+  // emergent = height above the cup rim; leaves = base leaf count per cluster
+  forms: {
+    graminoid: { emergent: 0.75, leaves: 16, hue: 0.25, sat: 0.45, light: 0.34 },
+    forb:      { emergent: 0.55, leaves: 12, hue: 0.30, sat: 0.42, light: 0.32 },
+    shrub:     { emergent: 0.80, leaves: 60, hue: 0.29, sat: 0.38, light: 0.28 },
+    vine:      { emergent: 0.35, leaves: 36, hue: 0.27, sat: 0.45, light: 0.33 },
+    default:   { emergent: 0.35, leaves: 12, hue: 0.24, sat: 0.35, light: 0.36 },
+  },
+  // per-species variation, seeded by scientific name
+  variation: { height: 0.2, leaves: 0.25, hue: 0.035, light: 0.06 },
+  flowerColors: ["#8E5DB8", "#E8C547", "#F2EEE6", "#D96C9A", "#5E7FD6", "#E07B39"],
+  stemColor: "#6B5A3A",
+}
+
+// ── Merged-geometry builder ───────────────────────────────────
+// aSway = (tip displacement weight in m, phase) consumed by the sway shader.
+class Builder {
+  constructor() { this.pos = []; this.col = []; this.sway = []; this.idx = []; this.leaves = 0 }
+  vertex(p, c, w, phase) {
+    this.pos.push(p.x, p.y, p.z); this.col.push(c.r, c.g, c.b); this.sway.push(w, phase)
+    return this.pos.length / 3 - 1
+  }
+  build() {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3))
+    g.setAttribute("color",    new THREE.Float32BufferAttribute(this.col, 3))
+    g.setAttribute("aSway",    new THREE.Float32BufferAttribute(this.sway, 2))
+    g.setIndex(this.idx)
+    g.computeVertexNormals()
+    g.computeBoundingSphere()
+    return g
+  }
+}
+
+const cubic = (p0, p1, p2, p3) => (t, out = new THREE.Vector3()) => {
+  const u = 1 - t
+  return out.set(0, 0, 0)
+    .addScaledVector(p0, u*u*u).addScaledVector(p1, 3*u*u*t)
+    .addScaledVector(p2, 3*u*t*t).addScaledVector(p3, t*t*t)
+}
+
+// Flat ribbon along a curve — generalises v1's makeLeafGeometry (bezier
+// blade, width tapering base → tip, optional ribbon waviness). `side` is a
+// fixed horizontal vector so the blade never flips where the curve is vertical.
+function ribbon(b, curve, { side, width, wave = 0, seed = 0, segments = 10,
+                            colorA, colorB, sway = 0, swayFrom = 0, phase = 0 }) {
+  const P = new THREE.Vector3(), L = new THREE.Vector3(), R = new THREE.Vector3(), c = new THREE.Color()
+  const start = b.pos.length / 3
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    curve(t, P)
+    const w = width(t) * (1 + wave * Math.sin(6 * t + seed))
+    L.copy(P).addScaledVector(side,  0.5 * w)
+    R.copy(P).addScaledVector(side, -0.5 * w)
+    c.copy(colorA).lerp(colorB, t)
+    const sw = sway * Math.max(0, (t - swayFrom) / (1 - swayFrom)) ** 2
+    b.vertex(L, c, sw, phase); b.vertex(R, c, sw, phase)
+    if (i < segments) {
+      const a = start + i * 2
+      b.idx.push(a, a + 2, a + 1, a + 2, a + 3, a + 1)
+    }
+  }
+  b.leaves++
+}
+
+// Thin tube (woody stems, vine stems) along a curve.
+function tube(b, curve, { radius, color, sides = 4, segments = 8, sway = 0, phase = 0 }) {
+  const P = new THREE.Vector3(), P2 = new THREE.Vector3(), T = new THREE.Vector3()
+  const N = new THREE.Vector3(), B = new THREE.Vector3(), V = new THREE.Vector3()
+  const start = b.pos.length / 3
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    curve(t, P); curve(Math.min(1, t + 0.01), P2)
+    T.copy(P2).sub(curve(Math.max(0, t - 0.01), V)).normalize()
+    N.set(0, 0, 1).cross(T); if (N.lengthSq() < 1e-6) N.set(1, 0, 0); N.normalize()
+    B.copy(T).cross(N)
+    const r = radius(t), sw = sway * t * t
+    for (let k = 0; k < sides; k++) {
+      const a = 2 * Math.PI * k / sides
+      V.copy(P).addScaledVector(N, Math.cos(a) * r).addScaledVector(B, Math.sin(a) * r)
+      b.vertex(V, color, sw, phase)
+    }
+    if (i < segments) for (let k = 0; k < sides; k++) {
+      const a = start + i * sides + k, n = start + i * sides + (k + 1) % sides
+      b.idx.push(a, a + sides, n, n, a + sides, n + sides)
+    }
+  }
+}
+
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z)
+const horizontal = (a) => v3(Math.cos(a), Math.sin(a), 0)
+const perp = (a) => v3(-Math.sin(a), Math.cos(a), 0)
+
+// Broad leaf width profile: narrow petiole, widest a third of the way out.
+const broadLeaf = (w) => t => w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.95)), 0.8)
+
+// ── Growth forms ──────────────────────────────────────────────
+// Each builder receives: b, rand, depth (cup floor → rim), H (emergent height),
+// n (leaf budget), colours. The cluster origin is the cup floor centre; the
+// instance is rotated so +x points away from the pod centre.
+
+function graminoid(b, { rand, depth, H, n, leafA, leafB, sway, spread }) {
+  // v1-style blades: straight up the well, arching outward above the rim.
+  for (let k = 0; k < n; k++) {
+    const dir = rand() * Math.PI * 2
+    const h = depth + H * (0.65 + rand() * 0.6)
+    const bend = H * (0.18 + rand() * 0.3)
+    const base = v3((rand() - 0.5) * spread, (rand() - 0.5) * spread, 0)
+    const d = horizontal(dir)
+    const bw = 0.022 + rand() * 0.012, tw = bw * (0.12 + rand() * 0.15)
+    ribbon(b, cubic(base, base.clone().setZ(depth * 0.9),
+                    base.clone().addScaledVector(d, bend * 0.35).setZ(h * 0.92),
+                    base.clone().addScaledVector(d, bend).setZ(h)),
+      { side: perp(dir), width: t => THREE.MathUtils.lerp(bw, tw, t), wave: 0.12, seed: rand() * 6,
+        segments: 12, colorA: leafA, colorB: leafB, sway, swayFrom: depth / h, phase: rand() * 6.28 })
+  }
+}
+
+function forb(b, { rand, depth, H, n, leafA, leafB, sway, spread, flowerColor, stemColor }) {
+  const crown = depth + 0.02
+  // short petiole stems from the plug up to the rosette crown
+  for (let k = 0; k < 3; k++) {
+    const x = (rand() - 0.5) * spread, y = (rand() - 0.5) * spread
+    tube(b, cubic(v3(x, y, 0), v3(x, y, crown * 0.3), v3(x * 0.5, y * 0.5, crown * 0.7), v3(0, 0, crown)),
+      { radius: () => 0.008, color: leafA, segments: 4 })
+  }
+  // rosette of broad leaves
+  const nRosette = Math.max(3, Math.round(n * 0.65))
+  for (let k = 0; k < nRosette; k++) {
+    const dir = (k / nRosette) * Math.PI * 2 + rand() * 0.5
+    const L = H * (0.45 + rand() * 0.25), d = horizontal(dir), o = v3(0, 0, crown)
+    ribbon(b, cubic(o, o.clone().addScaledVector(d, L * 0.3).setZ(crown + L * 0.45),
+                    o.clone().addScaledVector(d, L * 0.75).setZ(crown + L * 0.35),
+                    o.clone().addScaledVector(d, L).setZ(crown + L * 0.08)),
+      { side: perp(dir), width: broadLeaf(L * (0.32 + rand() * 0.12)), segments: 9,
+        colorA: leafA, colorB: leafB, sway: sway * 0.6, phase: rand() * 6.28 })
+  }
+  // upright flowering stem with a few stem leaves
+  const top = crown + H * (0.9 + rand() * 0.25)
+  const lean = v3((rand() - 0.5) * 0.08, (rand() - 0.5) * 0.08, 0)
+  const stem = cubic(v3(0, 0, 0), v3(0, 0, crown), v3(0, 0, (crown + top) / 2).add(lean), v3(0, 0, top).addScaledVector(lean, 2))
+  tube(b, stem, { radius: t => 0.011 * (1 - 0.5 * t), color: leafA, segments: 10, sway, phase: 1 })
+  const nStem = Math.max(0, n - nRosette)
+  for (let k = 0; k < nStem; k++) {
+    const t = 0.55 + 0.35 * (k / Math.max(1, nStem)), at = stem(t), dir = k * 2.4 + rand()
+    const L = H * 0.2, d = horizontal(dir)
+    ribbon(b, cubic(at, at.clone().addScaledVector(d, L * 0.4).setZ(at.z + L * 0.3),
+                    at.clone().addScaledVector(d, L * 0.8).setZ(at.z + L * 0.25), at.clone().addScaledVector(d, L)),
+      { side: perp(dir), width: broadLeaf(L * 0.35), segments: 6, colorA: leafA, colorB: leafB, sway: sway * t * t, phase: 1 })
+  }
+  if (flowerColor) {
+    const head = stem(1), petalL = 0.045
+    for (let k = 0; k < 6; k++) {
+      const dir = k * Math.PI / 3, d = horizontal(dir)
+      ribbon(b, cubic(head, head.clone().addScaledVector(d, petalL * 0.3).setZ(head.z + 0.01),
+                      head.clone().addScaledVector(d, petalL * 0.7).setZ(head.z + 0.012), head.clone().addScaledVector(d, petalL)),
+        { side: perp(dir), width: broadLeaf(0.035), segments: 4, colorA: flowerColor, colorB: flowerColor, sway, phase: 1 })
+    }
+    tube(b, cubic(head, head.clone().setZ(head.z + 0.01), head.clone().setZ(head.z + 0.02), head.clone().setZ(head.z + 0.025)),
+      { radius: t => 0.014 * Math.sin(Math.PI * (0.15 + 0.7 * t)), color: stemColor, sides: 6, segments: 3, sway, phase: 1 })
+  }
+}
+
+function shrub(b, { rand, depth, H, n, leafA, leafB, sway, spread, stemColor }) {
+  const nStems = 3 + Math.floor(rand() * 2)
+  const tips = []
+  for (let s = 0; s < nStems; s++) {
+    const dir = (s / nStems) * Math.PI * 2 + rand() * 0.6, d = horizontal(dir)
+    const base = v3((rand() - 0.5) * spread, (rand() - 0.5) * spread, 0)
+    const top = depth + H * (0.75 + rand() * 0.3), out = H * (0.2 + rand() * 0.2)
+    const stem = cubic(base, base.clone().setZ(depth * 0.9),
+                       base.clone().addScaledVector(d, out * 0.4).setZ(depth + (top - depth) * 0.6),
+                       base.clone().addScaledVector(d, out).setZ(top))
+    tube(b, stem, { radius: t => 0.016 * (1 - 0.6 * t), color: stemColor, sides: 5, segments: 10, sway: sway * 0.4, phase: s })
+    tips.push([stem(1), dir, s])
+    // two side branches from the upper half of the stem
+    for (let k = 0; k < 2; k++) {
+      const t0 = 0.55 + rand() * 0.25, from = stem(t0)
+      const bd = horizontal(dir + (k ? 1 : -1) * (0.6 + rand() * 0.5)), len = H * (0.2 + rand() * 0.15)
+      const to = from.clone().addScaledVector(bd, len).setZ(from.z + len * 0.6)
+      tube(b, cubic(from, from.clone().lerp(to, 0.33).setZ(from.z + len * 0.3), from.clone().lerp(to, 0.66), to),
+        { radius: t => 0.008 * (1 - 0.5 * t), color: stemColor, segments: 5, sway: sway * 0.4, phase: s })
+      tips.push([to, dir, s])
+    }
+  }
+  // leaf clusters at every tip, sharing the leaf budget
+  const perTip = Math.max(2, Math.floor(n / tips.length))
+  for (const [tip, , s] of tips) {
+    for (let k = 0; k < perTip; k++) {
+      const dir = rand() * Math.PI * 2, d = horizontal(dir), L = 0.07 + rand() * 0.05
+      const at = tip.clone().add(v3((rand() - 0.5) * 0.06, (rand() - 0.5) * 0.06, (rand() - 0.7) * 0.08))
+      const rise = (rand() - 0.3) * L
+      ribbon(b, cubic(at, at.clone().addScaledVector(d, L * 0.33).setZ(at.z + rise * 0.5),
+                      at.clone().addScaledVector(d, L * 0.66).setZ(at.z + rise * 0.8), at.clone().addScaledVector(d, L).setZ(at.z + rise)),
+        { side: perp(dir), width: broadLeaf(L * 0.5), segments: 5, colorA: leafA, colorB: leafB, sway, phase: s })
+    }
+  }
+}
+
+function vine(b, { rand, depth, H, n, leafA, leafB, sway, spread, stemColor }) {
+  // trailing stems that climb out of the cup and drape outward (+x) over the pod
+  const nStems = 3 + Math.floor(rand() * 2)
+  const perStem = Math.max(2, Math.floor(n / nStems))
+  for (let s = 0; s < nStems; s++) {
+    const dir = (rand() - 0.5) * 2.4, d = horizontal(dir)
+    const base = v3((rand() - 0.5) * spread, (rand() - 0.5) * spread, 0)
+    const reach = 0.3 + rand() * 0.25 + H * 0.4, crest = depth + H * (0.5 + rand() * 0.5)
+    const stem = cubic(base, base.clone().setZ(crest),
+                       base.clone().addScaledVector(d, reach * 0.55).setZ(crest + 0.05),
+                       base.clone().addScaledVector(d, reach).setZ(depth - 0.15 - rand() * 0.2))
+    tube(b, stem, { radius: () => 0.006, color: stemColor, segments: 14, sway, phase: s })
+    for (let k = 0; k < perStem; k++) {
+      const t = 0.3 + 0.68 * (k / perStem), at = stem(t)
+      const ld = dir + (k % 2 ? 1 : -1) * (0.9 + rand() * 0.4), dd = horizontal(ld), L = 0.05 + rand() * 0.025
+      ribbon(b, cubic(at, at.clone().addScaledVector(dd, L * 0.4).setZ(at.z + 0.006),
+                      at.clone().addScaledVector(dd, L * 0.8).setZ(at.z - L * 0.15), at.clone().addScaledVector(dd, L).setZ(at.z - L * 0.4)),
+        { side: perp(ld), width: broadLeaf(L * 0.75), segments: 4, colorA: leafA, colorB: leafB, sway: sway * t, phase: s })
+    }
+  }
+}
+
+function fallback(b, { rand, depth, H, n, leafA, leafB, sway, spread }) {
+  // low mound of short, broad, strongly arching leaves
+  for (let k = 0; k < n; k++) {
+    const dir = rand() * Math.PI * 2, d = horizontal(dir)
+    const base = v3((rand() - 0.5) * spread, (rand() - 0.5) * spread, 0)
+    const h = depth + H * (0.5 + rand() * 0.5), out = H * (0.4 + rand() * 0.3)
+    ribbon(b, cubic(base, base.clone().setZ(depth),
+                    base.clone().addScaledVector(d, out * 0.5).setZ(h),
+                    base.clone().addScaledVector(d, out).setZ(depth + H * 0.15)),
+      { side: perp(dir), width: broadLeaf(0.05 + rand() * 0.02), segments: 8,
+        colorA: leafA, colorB: leafB, sway, swayFrom: depth / h, phase: rand() * 6.28 })
+  }
+}
+
+const FORM_BUILDERS = { graminoid, forb, shrub, vine, default: fallback }
+
+// One plant cluster for `plant`, seated at the origin (cup floor) of a cup
+// `depth` deep and `cupRadius` wide. Same species → same geometry.
+export function buildPlantCluster(plant, form, depth, cupRadius, leafBudget) {
+  const cfg = PLANT_CONFIG.forms[form] ?? PLANT_CONFIG.forms.default
+  const { variation: v, flowerColors } = PLANT_CONFIG
+  const rand = seededRandom(plant?.scientific_name ?? "default")
+  const jitter = (amt) => 1 + (rand() * 2 - 1) * amt
+
+  const hue = cfg.hue + (rand() * 2 - 1) * v.hue
+  const light = cfg.light + (rand() * 2 - 1) * v.light
+  const leafA = new THREE.Color().setHSL(hue, cfg.sat, light * 0.7)
+  const leafB = new THREE.Color().setHSL(hue - 0.02, cfg.sat * 0.9, Math.min(0.7, light * 1.45))
+  const flowerColor = rand() < 0.75 ? new THREE.Color(flowerColors[Math.floor(rand() * flowerColors.length)]) : null
+
+  const b = new Builder()
+  FORM_BUILDERS[form in FORM_BUILDERS ? form : "default"](b, {
+    rand, depth,
+    H: cfg.emergent * jitter(v.height),
+    // forb flower petals (6) come out of the same leaf budget
+    n: Math.max(3, Math.min(leafBudget - (form === "forb" && flowerColor ? 6 : 0),
+                            Math.round(cfg.leaves * jitter(v.leaves)))),
+    leafA, leafB, flowerColor,
+    stemColor: new THREE.Color(PLANT_CONFIG.stemColor),
+    sway: PLANT_CONFIG.swayAmplitude,
+    spread: cupRadius * 0.8,
+  })
+  const geometry = b.build()
+  geometry.userData.leaves = b.leaves
+  return geometry
+}
+
+// Shared material: vertex colours + GPU sway. Each instance's phase is offset
+// by its position so neighbouring cups don't sway in lockstep.
+export const swayUniforms = { uTime: { value: 0 } }
+export const plantMaterial = new THREE.MeshStandardMaterial({
+  vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide,
+})
+plantMaterial.onBeforeCompile = (shader) => {
+  shader.uniforms.uTime = swayUniforms.uTime
+  shader.vertexShader = shader.vertexShader
+    .replace("#include <common>", "#include <common>\nattribute vec2 aSway;\nuniform float uTime;")
+    .replace("#include <begin_vertex>", `#include <begin_vertex>
+      float swayPhase = aSway.y;
+      #ifdef USE_INSTANCING
+        swayPhase += instanceMatrix[3].x * 3.1 + instanceMatrix[3].y * 2.3;
+      #endif
+      transformed.x += aSway.x * sin(uTime * 1.4 + swayPhase);
+      transformed.y += aSway.x * 0.7 * cos(uTime * 1.1 + swayPhase * 1.3);`)
+}

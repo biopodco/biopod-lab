@@ -7,7 +7,7 @@ import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
 import { autoCupRadius, layoutCups, resolveCups } from "./geometry/planters"
 import { growthFormFor } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
-import { WaterPlane, BiopodMesh } from "./components/Scene"
+import { WaterPlane, BiopodMesh, Plants } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
 import { useAccordion } from "./components/accordion"
 import "./App.css"
@@ -37,6 +37,7 @@ export default function App() {
   const [loading, setLoading]           = useState(true)
   const [salinity, setSalinity]         = useState(7.5)
   const [wireframe, setWireframe]       = useState(true)
+  const [showPlants, setShowPlants]     = useState(true)
   const [myceliumIdx, setMyceliumIdx]   = useState(0)
   const [morphParams, setMorphParams]   = useState(DEFAULT)
   const [filterIndicator, setFilter]    = useState("OBL") // OBL | FACW | FAC
@@ -152,6 +153,8 @@ export default function App() {
         <div className="toggle-row">
           <button className={`toggle-btn ${!wireframe ? "active":""}`} onClick={() => setWireframe(false)}>filled</button>
           <button className={`toggle-btn ${wireframe ? "active":""}`}  onClick={() => setWireframe(true)}>net</button>
+          <button className={`toggle-btn ${showPlants ? "active":""}`} aria-pressed={showPlants}
+            title="Show plants" onClick={() => setShowPlants(v => !v)}>plants</button>
         </div>
 
         {/* SITE CONDITIONS */}
@@ -299,6 +302,10 @@ export default function App() {
             geometry={geometry}
             wireframe={wireframe}
           />
+          {/* same frame as the pod mesh: pod-local z up → world y up */}
+          <group rotation={[-Math.PI / 2, 0, 0]}>
+            {showPlants && <Plants plant={selectedPlant} form={growthForm} cups={cups}/>}
+          </group>
           <OrbitControls enablePan={false} minDistance={2} maxDistance={10}/>
         </Canvas>
       </div>
