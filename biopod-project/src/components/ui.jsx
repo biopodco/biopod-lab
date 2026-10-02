@@ -8,6 +8,20 @@ export function Section({ title, children }) {
   )
 }
 
+export function Accordion({ id, title, acc, children }) {
+  const open = acc.isOpen(id)
+  return (
+    <div className={`section accordion ${open ? "open" : ""}`}>
+      <button className="section-title accordion-header" aria-expanded={open}
+        onClick={() => acc.toggle(id)}>
+        <span>{title}</span>
+        <span className="accordion-caret">{open ? "▾" : "▸"}</span>
+      </button>
+      {open && <div className="accordion-body">{children}</div>}
+    </div>
+  )
+}
+
 export function DataRow({ label, value, highlight, warning, unit }) {
   const cls = highlight ? "value highlight" : warning ? "value warning" : "value"
   return (

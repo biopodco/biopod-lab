@@ -5,7 +5,8 @@ import { POD_RADIUS, DEFAULT, estimateVolume, estimateSurfaceArea } from "./geom
 import { MYCELIUM, calcBuoyancy, waterAffinityOffset } from "./physics/buoyancy"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh } from "./components/Scene"
-import { Section, DataRow, MorphSlider } from "./components/ui"
+import { Accordion, DataRow, MorphSlider } from "./components/ui"
+import { useAccordion } from "./components/accordion"
 import "./App.css"
 
 // ── Main App ──────────────────────────────────────────────────
@@ -21,6 +22,9 @@ export default function App() {
   const [search, setSearch]             = useState("")
   const [selectedPlant, setSelectedPlant] = useState(null)
   const geometryRef = useRef(null)
+  // Default open sections, listed oldest-first: the overflow guard closes from the front.
+  const [leftAcc, setLeftPanel]   = useAccordion(["biotic", "plant"])
+  const [rightAcc, setRightPanel] = useAccordion(["export", "superformula"])
 
   const setParam = (k, v) => setMorphParams(p => ({...p, [k]: v}))
 
@@ -68,7 +72,7 @@ export default function App() {
     <div className="app">
 
       {/* ═══ LEFT — Site Conditions + Biotic Candidates ═══ */}
-      <div className="panel">
+      <div className="panel" ref={setLeftPanel}>
 
         <div className="panel-header">
           <h1>Biopod</h1>
@@ -81,7 +85,7 @@ export default function App() {
         </div>
 
         {/* SITE CONDITIONS */}
-        <Section title="01 · Site conditions">
+        <Accordion id="site" title="01 · Site conditions" acc={leftAcc}>
           <div className="slider-wrapper">
             <input type="range" min="0" max="40" step="0.5" value={salinity}
               onChange={e => setSalinity(Number(e.target.value))}/>
@@ -102,10 +106,10 @@ export default function App() {
               Charles River · USGS live sensors
             </div>
           </div>
-        </Section>
+        </Accordion>
 
         {/* BIOTIC CANDIDATES */}
-        <Section title="02 · Biotic candidates">
+        <Accordion id="biotic" title="02 · Biotic candidates" acc={leftAcc}>
           <div style={{fontSize:9,color:"var(--text-muted)",marginBottom:6}}>
             Water affinity drives pod height above waterline
           </div>
@@ -179,9 +183,13 @@ export default function App() {
               </button>
             ))}
           </div>
-        </Section>
+        </Accordion>
 
         {/* Selected plant */}
+        <Accordion id="plant" title="Selected plant" acc={leftAcc}>
+        {!selectedPlant && (
+          <div style={{fontSize:9,color:"var(--text-muted)",fontStyle:"italic"}}>No species selected</div>
+        )}
         {selectedPlant && (
           <div className="species-card">
             <div className="species-name">{selectedPlant.scientific_name}</div>
@@ -196,6 +204,7 @@ export default function App() {
             </div>
           </div>
         )}
+        </Accordion>
 
       </div>
 
@@ -243,7 +252,7 @@ export default function App() {
       </div>
 
       {/* ═══ RIGHT — Material Properties + Morphology ═══ */}
-      <div className="panel-right">
+      <div className="panel-right" ref={setRightPanel}>
 
         <div className="panel-right-header">Morphology</div>
 
@@ -272,7 +281,7 @@ export default function App() {
         </div>
 
         {/* MATERIAL PROPERTIES */}
-        <Section title="03 · Material properties">
+        <Accordion id="buoyancy" title="03 · Buoyancy / floats" acc={rightAcc}>
           {MYCELIUM.map((m, i) => (
             <button key={i}
               className={`density-btn ${myceliumIdx===i?"active":""}`}
@@ -299,10 +308,10 @@ export default function App() {
             <span>above: {100-buoyancy.percentSubmerged}%</span>
             <span>below: {buoyancy.percentSubmerged}%</span>
           </div>
-        </Section>
+        </Accordion>
 
         {/* Superformula */}
-        <Section title="Superformula · longitude (θ)">
+        <Accordion id="superformula" title="Superformula · longitude (θ)" acc={rightAcc}>
           <MorphSlider label="Symmetry (m)" value={morphParams.m} min={1} max={12} step={1}
             desc="Rotational lobes → planter cup count"
             onChange={v => setParam("m",v)}/>
@@ -315,28 +324,28 @@ export default function App() {
           <MorphSlider label="Texture (n3)" value={morphParams.n3} min={0.1} max={5} step={0.1}
             desc="Lateral texture → root intermingling"
             onChange={v => setParam("n3",v)}/>
-        </Section>
+        </Accordion>
 
-        <Section title="Stretch">
+        <Accordion id="stretch" title="Stretch" acc={rightAcc}>
           <MorphSlider label="Stretch X (a)" value={morphParams.stretchX} min={0.3} max={2.5} step={0.05}
             desc="Horizontal spread → lateral root area"
             onChange={v => setParam("stretchX",v)}/>
           <MorphSlider label="Stretch Y (b)" value={morphParams.stretchY} min={0.3} max={2.5} step={0.05}
             desc="Vertical depth → root accommodation"
             onChange={v => setParam("stretchY",v)}/>
-        </Section>
+        </Accordion>
 
-        <Section title="Flat caps">
+        <Accordion id="caps" title="Flat caps" acc={rightAcc}>
           <MorphSlider label="Flat top" value={morphParams.flatTop} min={0} max={1} step={0.05}
             desc="Flatten top surface → planting platform"
             onChange={v => setParam("flatTop",v)}/>
           <MorphSlider label="Flat bottom" value={morphParams.flatBottom} min={0} max={1} step={0.05}
             desc="Flatten bottom → water contact surface"
             onChange={v => setParam("flatBottom",v)}/>
-        </Section>
+        </Accordion>
 
         {/* EXPORT */}
-        <Section title="Export">
+        <Accordion id="export" title="Export" acc={rightAcc}>
           <button className="density-btn" style={{marginBottom:4}}
             onClick={() => geometryRef.current && exportOBJ(geometryRef.current, "biopod.obj")}>
             <span>.OBJ mesh</span>
@@ -355,7 +364,7 @@ export default function App() {
           <div style={{fontSize:8,color:"var(--text-muted)",marginTop:4,fontStyle:"italic"}}>
             AM fungi richness: {biopodData?.fungal_community?.am_richness?.toFixed?.(1)||"—"} sp.
           </div>
-        </Section>
+        </Accordion>
 
       </div>
     </div>

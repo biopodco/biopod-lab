@@ -148,6 +148,32 @@ body {
   margin-bottom: 6px;
 }
 
+/* ── Accordion sections ── */
+.accordion { padding-bottom: 6px; }
+.accordion.open { padding-bottom: 10px; }
+
+.accordion-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  text-align: left;
+}
+
+.accordion-header:hover { color: var(--new-growth); }
+.accordion:not(.open) .accordion-header { margin-bottom: 0; }
+
+.accordion-caret {
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
 /* ── Data rows ── */
 .data-row {
   display: flex;
