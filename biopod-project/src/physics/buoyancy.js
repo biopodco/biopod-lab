@@ -58,13 +58,6 @@ export function calcBuoyancy(geometry, volume, density, salinity) {
   }
 }
 
-// Water affinity → pod vertical offset above waterline
-// OBL loves water → sits lower (offset -0.3)
-// FAC tolerates water → sits higher (offset +0.3)
-export function waterAffinityOffset(indicator) {
-  return indicator === "OBL" ? -0.25 : indicator === "FACW" ? 0 : 0.25
-}
-
 export const MYCELIUM = [
   { label: "Standard",   density: 112, source: "Jones 2020"    },
   { label: "Hemp",       density: 170, source: "Elsacker 2020" },

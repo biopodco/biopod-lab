@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo} from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
 import { POD_RADIUS, DEFAULT, buildGeometry, estimateVolume, estimateSurfaceArea } from "./geometry/pod"
-import { MYCELIUM, calcBuoyancy, waterAffinityOffset } from "./physics/buoyancy"
+import { MYCELIUM, calcBuoyancy } from "./physics/buoyancy"
+import { AFFINITY_CONFIG, affinityFor, targetCupDepth } from "./config/waterAffinity"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
@@ -19,6 +20,12 @@ function filterPlants(plants, indicator, search) {
     p.scientific_name.toLowerCase().includes(q) ||
     p.common_name.toLowerCase().includes(q)
   ).slice(0, PLANT_LIST_LIMIT)
+}
+
+function formatRootZone(offset) {
+  const cm = Math.round(offset * 100)
+  if (cm === 0) return "at waterline"
+  return `${cm > 0 ? "+" : ""}${(cm / 100).toFixed(2)} m (${cm > 0 ? "above" : "below"} waterline)`
 }
 
 // ── Main App ──────────────────────────────────────────────────
@@ -60,7 +67,12 @@ export default function App() {
     [geometry, volume, mycelium.density, salinity])
 
   // Plant drives pod height — core ecological linkage
-  const affinityOffset = selectedPlant ? waterAffinityOffset(selectedPlant.indicator) : 0
+  // Water affinity sets the root zone (cup floor) relative to the physics waterline;
+  // it never moves the pod itself. See src/config/waterAffinity.js.
+  const indicator  = selectedPlant?.indicator ?? AFFINITY_CONFIG.fallbackIndicator
+  const rootOffset = affinityFor(indicator).rootOffset
+  const cupTarget  = targetCupDepth(indicator, buoyancy.waterlineY, buoyancy.podTop,
+                                    buoyancy.podTop - buoyancy.podBottom)
 
   const zone = salinity < 0.5 ? "freshwater" : salinity < 30 ? "brackish" : "coastal"
 
@@ -124,7 +136,7 @@ export default function App() {
         {/* BIOTIC CANDIDATES */}
         <Accordion id="biotic" title="02 · Biotic candidates" acc={leftAcc}>
           <div style={{fontSize:9,color:"var(--text-muted)",marginBottom:6}}>
-            Water affinity drives pod height above waterline
+            Water affinity sets root-zone depth vs. the waterline
           </div>
 
           {/* Indicator filter */}
@@ -140,9 +152,7 @@ export default function App() {
 
           {/* Indicator description */}
           <div style={{fontSize:8,color:"var(--text-muted)",marginBottom:6,fontStyle:"italic"}}>
-            {filterIndicator==="OBL" && "Obligate wetland — pod sits lower, more water contact"}
-            {filterIndicator==="FACW" && "Usually wetland — pod at neutral waterline"}
-            {filterIndicator==="FAC" && "Tolerates wetland — pod rides higher above water"}
+            {affinityFor(filterIndicator).label} — {affinityFor(filterIndicator).note}
           </div>
 
           {/* Search */}
@@ -196,10 +206,15 @@ export default function App() {
             <div className="species-name">{selectedPlant.scientific_name}</div>
             <DataRow label="Common name"   value={selectedPlant.common_name}/>
             <DataRow label="Wetland status" value={selectedPlant.indicator} highlight/>
-            <DataRow label="Pod offset"
-              value={affinityOffset > 0 ? `+${affinityOffset}m (higher)` :
-                     affinityOffset < 0 ? `${affinityOffset}m (lower)` : "neutral"}
-              highlight={affinityOffset > 0} warning={affinityOffset < 0}/>
+            <DataRow label="Root zone" value={formatRootZone(rootOffset)}
+              highlight={rootOffset > 0} warning={rootOffset < 0}/>
+            <DataRow label="Cup depth" value={cupTarget.depth.toFixed(2)} unit="m"
+              warning={cupTarget.clamped}/>
+            {cupTarget.clamped && (
+              <div style={{fontSize:8,color:"var(--soft-silt)",fontStyle:"italic"}}>
+                cup depth clamped — roots can't reach target height
+              </div>
+            )}
             <div style={{fontSize:8,color:"var(--text-muted)",marginTop:4,fontStyle:"italic"}}>
               {selectedPlant.description}
             </div>
@@ -227,7 +242,7 @@ export default function App() {
           </div>
           {selectedPlant && (
             <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
-              {selectedPlant.indicator} → pod {affinityOffset>0?"↑ higher":affinityOffset<0?"↓ lower":"· neutral"}
+              {selectedPlant.indicator} → roots {formatRootZone(rootOffset)}
             </div>
           )}
         </div>

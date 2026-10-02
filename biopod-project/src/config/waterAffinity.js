@@ -1,0 +1,54 @@
+// ═══════════════════════════════════════════════════════════════
+//  WATER AFFINITY → ROOT ZONE · tuning knobs
+//  Units: metres, in the same frame as the 3D scene (pod radius 0.9 m).
+// ═══════════════════════════════════════════════════════════════
+//
+// The pod's float height is set by physics alone (density / salinity →
+// waterline). Water affinity never moves the pod; it moves the ROOT ZONE
+// inside the pod by setting how deep each planter cup is cut:
+//
+//   cup floor height = waterline + rootOffset
+//   cup depth        = pod top surface at the cup − cup floor   (then clamped)
+//
+// Because rootOffset is ordered OBL < FACW < FAC, OBL always gets the deepest
+// cups and FAC the shallowest, whatever the pod shape or density.
+export const AFFINITY_CONFIG = {
+  indicators: {
+    // Obligate wetland (>99% of occurrences in wetlands). Tolerates permanent
+    // inundation, so the root crown sits just under the water surface.
+    OBL:  { rootOffset: -0.05, label: "Obligate wetland",
+            note: "roots at / just below waterline · deepest cups" },
+    // Facultative wetland (67–99%). Wants saturated soil but not a drowned
+    // crown: the crown sits a few cm above water and wicks moisture down.
+    FACW: { rootOffset:  0.03, label: "Facultative wetland",
+            note: "roots at the neutral waterline · medium cups" },
+    // Facultative (34–66%). Prefers moist but aerated soil; the crown rides
+    // well above water and roots grow down to reach it.
+    FAC:  { rootOffset:  0.25, label: "Facultative",
+            note: "roots ride above the water · shallowest cups" },
+  },
+
+  // Used when no plant is selected or the indicator is unrecognised.
+  fallbackIndicator: "FACW",
+
+  cupDepth: {
+    min:            0.06,  // m — always cut at least a shallow seat for the plug
+    maxFracOfPod:   0.80,  // never deeper than this fraction of pod height
+    floorClearance: 0.08,  // m — material kept between cup floor and pod underside
+  },
+}
+
+export function affinityFor(indicator) {
+  const { indicators, fallbackIndicator } = AFFINITY_CONFIG
+  return indicators[indicator] ?? indicators[fallbackIndicator]
+}
+
+// Target cup depth for a cup whose rim (pod top surface) is at `surfaceTop`.
+// Returns the depth plus whether a clamp prevented the root zone from
+// reaching its target height.
+export function targetCupDepth(indicator, waterlineY, surfaceTop, podHeight) {
+  const { min, maxFracOfPod } = AFFINITY_CONFIG.cupDepth
+  const want = surfaceTop - (waterlineY + affinityFor(indicator).rootOffset)
+  const depth = Math.min(Math.max(want, min), maxFracOfPod * podHeight)
+  return { depth, clamped: Math.abs(depth - want) > 1e-6 }
+}
