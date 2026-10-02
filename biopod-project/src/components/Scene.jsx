@@ -1,7 +1,6 @@
-import { useEffect, useRef, useMemo } from "react"
+import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
-import { POD_RADIUS, buildGeometry } from "../geometry/pod"
 
 // ── Water plane ───────────────────────────────────────────────
 export function WaterPlane({ waterlineY, salinity }) {
@@ -25,23 +24,14 @@ export function WaterPlane({ waterlineY, salinity }) {
 }
 
 // ── Biopod mesh ───────────────────────────────────────────────
-export function BiopodMesh({ morphParams, wireframe, podYOffset, geometryRef }) {
+export function BiopodMesh({ geometry, wireframe }) {
   const meshRef  = useRef()
   const clockRef = useRef(0)
-
-  const geometry = useMemo(() => buildGeometry(morphParams, POD_RADIUS), [morphParams])
-
-  // Expose geometry for export
-  useEffect(() => {
-  if (geometryRef) geometryRef.current = geometry
-}, [geometry, geometryRef])
 
   useFrame((_, delta) => {
     if (!meshRef.current) return
     clockRef.current += delta
     //meshRef.current.rotation.y += delta * 0.12
-    // Pod Y = ecological offset + gentle bob
-    //meshRef.current.position.y = podYOffset + Math.sin(clockRef.current * 0.7) * 0.04
   })
 
   return (

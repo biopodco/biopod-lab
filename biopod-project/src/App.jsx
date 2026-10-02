@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useMemo} from "react"
+import { useState, useEffect, useMemo} from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
-import { POD_RADIUS, DEFAULT, estimateVolume, estimateSurfaceArea } from "./geometry/pod"
+import { POD_RADIUS, DEFAULT, buildGeometry, estimateVolume, estimateSurfaceArea } from "./geometry/pod"
 import { MYCELIUM, calcBuoyancy, waterAffinityOffset } from "./physics/buoyancy"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh } from "./components/Scene"
@@ -33,7 +33,6 @@ export default function App() {
   const [filterIndicator, setFilter]    = useState("OBL") // OBL | FACW | FAC
   const [search, setSearch]             = useState("")
   const [selectedPlant, setSelectedPlant] = useState(null)
-  const geometryRef = useRef(null)
   // Default open sections, listed oldest-first: the overflow guard closes from the front.
   const [leftAcc, setLeftPanel]   = useAccordion(["biotic", "plant"])
   const [rightAcc, setRightPanel] = useAccordion(["export", "superformula"])
@@ -56,12 +55,12 @@ export default function App() {
   const volume   = useMemo(() => estimateVolume(morphParams, POD_RADIUS), [morphParams])
   const surfArea = useMemo(() => estimateSurfaceArea(morphParams, POD_RADIUS), [morphParams])
   const saVRatio = Math.round(surfArea / volume * 100) / 100
-  const buoyancy = calcBuoyancy(volume, mycelium.density, salinity)
+  const geometry = useMemo(() => buildGeometry(morphParams, POD_RADIUS), [morphParams])
+  const buoyancy = useMemo(() => calcBuoyancy(geometry, volume, mycelium.density, salinity),
+    [geometry, volume, mycelium.density, salinity])
 
   // Plant drives pod height — core ecological linkage
   const affinityOffset = selectedPlant ? waterAffinityOffset(selectedPlant.indicator) : 0
-  // Pod rests at: waterlineY + its own radius above water + affinity offset
-  const podYOffset = buoyancy.waterlineY + POD_RADIUS + affinityOffset
 
   const zone = salinity < 0.5 ? "freshwater" : salinity < 30 ? "brackish" : "coastal"
 
@@ -244,10 +243,8 @@ export default function App() {
           <WaterPlane waterlineY={buoyancy.waterlineY} salinity={salinity}/>
           <BiopodMesh
             rotation={[-Math.PI / 2, 0, 0]}
-            morphParams={morphParams}
+            geometry={geometry}
             wireframe={wireframe}
-            podYOffset={podYOffset}
-            geometryRef={geometryRef}
           />
           <OrbitControls enablePan={false} minDistance={2} maxDistance={10}/>
         </Canvas>
@@ -296,15 +293,15 @@ export default function App() {
           <DataRow label="Submerged"     value={buoyancy.percentSubmerged} unit="%"
             highlight={buoyancy.percentSubmerged<25} warning={buoyancy.percentSubmerged>50}/>
           <DataRow label="Draft depth"
-            value={Math.round(buoyancy.draftFraction*POD_RADIUS*200)/100} unit="m"/>
+            value={Math.round(buoyancy.draftDepth*100)/100} unit="m"/>
           <DataRow label="Floats" value={buoyancy.floats?"yes":"sinks"}
             highlight={buoyancy.floats} warning={!buoyancy.floats}/>
 
           {/* Draft diagram */}
           <div className="draft-indicator">
             <div className="draft-pod"/>
-            <div className="draft-waterline" style={{top:`${(1-buoyancy.draftFraction)*100}%`}}/>
-            <div className="draft-water-fill" style={{top:`${(1-buoyancy.draftFraction)*100}%`}}/>
+            <div className="draft-waterline" style={{top:`${(1-buoyancy.heightFraction)*100}%`}}/>
+            <div className="draft-water-fill" style={{top:`${(1-buoyancy.heightFraction)*100}%`}}/>
           </div>
           <div className="draft-labels">
             <span>above: {100-buoyancy.percentSubmerged}%</span>
@@ -349,7 +346,7 @@ export default function App() {
         {/* EXPORT */}
         <Accordion id="export" title="Export" acc={rightAcc}>
           <button className="density-btn" style={{marginBottom:4}}
-            onClick={() => geometryRef.current && exportOBJ(geometryRef.current, "biopod.obj")}>
+            onClick={() => exportOBJ(geometry, "biopod.obj")}>
             <span>.OBJ mesh</span>
             <span className="density-value">3D file</span>
           </button>
