@@ -62,3 +62,10 @@ export function resolveCups(layout, { manualDepth, indicator, waterlineY, podHei
     }
   })
 }
+
+// Rough void volume of carved cups (flat-floored cylinder plus ~30% of the rim
+// band), used while settling the waterline; final stats use the real mesh.
+export function cupVoidEstimate(cups) {
+  return cups.reduce((v, c) =>
+    v + Math.PI * c.radius ** 2 * c.depth * (1 + 0.3 * ((1 + c.rim) ** 2 - 1)), 0)
+}

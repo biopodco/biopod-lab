@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo} from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
-import { POD_RADIUS, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry, estimateVolume, estimateSurfaceArea } from "./geometry/pod"
-import { MYCELIUM, calcBuoyancy } from "./physics/buoyancy"
+import { POD_RADIUS, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry } from "./geometry/pod"
+import { prepareHull, meshVolume, meshSurfaceArea } from "./geometry/measure"
+import { MYCELIUM, floatState, settleFloat } from "./physics/buoyancy"
 import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
-import { autoCupRadius, layoutCups, resolveCups } from "./geometry/planters"
+import { autoCupRadius, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
 import { growthFormFor } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants } from "./components/Scene"
@@ -77,15 +78,6 @@ export default function App() {
   }, [])
 
   const mycelium = MYCELIUM[myceliumIdx]
-  const volume   = useMemo(() => estimateVolume(morphParams, POD_RADIUS), [morphParams])
-  const surfArea = useMemo(() => estimateSurfaceArea(morphParams, POD_RADIUS), [morphParams])
-  const saVRatio = Math.round(surfArea / volume * 100) / 100
-  // Buoyancy is solved on the uncut hull: cups are open-topped wells filled with
-  // growing medium, so they don't change the displaced volume. This also keeps
-  // cup depth (which depends on the waterline) from depending on itself.
-  const hull     = useMemo(() => buildGeometry(morphParams, POD_RADIUS, [], segments), [morphParams, segments])
-  const buoyancy = useMemo(() => calcBuoyancy(hull, volume, mycelium.density, salinity),
-    [hull, volume, mycelium.density, salinity])
 
   // Water affinity sets the root zone (cup floor) relative to the physics waterline;
   // it never moves the pod itself. See src/config/waterAffinity.js.
@@ -99,13 +91,29 @@ export default function App() {
   const cupRadius  = planterManual ? manualCups.radius : autoRadius
   const cupLayout  = useMemo(() => layoutCups(morphParams, POD_RADIUS, cupCount, cupRadius, !planterManual),
     [morphParams, cupCount, cupRadius, planterManual])
-  const cups = useMemo(() => resolveCups(cupLayout, {
-    manualDepth: planterManual ? manualCups.depth : null,
-    indicator, waterlineY: buoyancy.waterlineY,
-    podHeight:   buoyancy.podTop - buoyancy.podBottom,
-  }), [cupLayout, planterManual, manualCups.depth, indicator, buoyancy])
-  const geometry = useMemo(() => cups.length ? buildGeometry(morphParams, POD_RADIUS, cups, segments) : hull,
-    [morphParams, cups, hull, segments])
+
+  // Outer hull (no cups): the waterline is solved on it, with the cups'
+  // contents counted as part of the floating mass.
+  const hullGeometry = useMemo(() => buildGeometry(morphParams, POD_RADIUS, [], segments), [morphParams, segments])
+  const hull         = useMemo(() => prepareHull(hullGeometry), [hullGeometry])
+
+  // Cups and waterline depend on each other (cup depth follows the waterline,
+  // the cups remove material mass), so settle them together.
+  const { cups } = useMemo(() => settleFloat(hull, salinity,
+    waterlineY => resolveCups(cupLayout, {
+      manualDepth: planterManual ? manualCups.depth : null,
+      indicator, waterlineY, podHeight: hull.maxZ - hull.minZ,
+    }),
+    c => (hull.volume - cupVoidEstimate(c)) * mycelium.density,
+  ), [hull, salinity, cupLayout, planterManual, manualCups.depth, indicator, mycelium.density])
+  const geometry = useMemo(() => cups.length ? buildGeometry(morphParams, POD_RADIUS, cups, segments) : hullGeometry,
+    [morphParams, cups, hullGeometry, segments])
+
+  // Stats from the real (cut) mesh; the final waterline uses the same mass.
+  const volume   = useMemo(() => meshVolume(geometry), [geometry])
+  const surfArea = useMemo(() => meshSurfaceArea(geometry), [geometry])
+  const podMass  = volume * mycelium.density
+  const buoyancy = useMemo(() => floatState(hull, podMass, salinity), [hull, podMass, salinity])
 
   const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length
   const cupDepth   = cups.length ? mean(cups.map(c => c.depth)) : 0
@@ -319,22 +327,22 @@ export default function App() {
         <div className="metrics-grid">
           <div className="metric-card">
             <div className="metric-label">Surface area</div>
-            <div className="metric-value">{surfArea}</div>
+            <div className="metric-value">{surfArea.toFixed(2)}</div>
             <div className="metric-unit">m²</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">Volume</div>
-            <div className="metric-value">{volume}</div>
+            <div className="metric-value">{volume.toFixed(2)}</div>
             <div className="metric-unit">m³</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">SA:V ratio</div>
-            <div className="metric-value">{saVRatio}</div>
+            <div className="metric-value">{(surfArea / volume).toFixed(2)}</div>
             <div className="metric-unit">m⁻¹</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">Pod mass</div>
-            <div className="metric-value">{buoyancy.podMass}</div>
+            <div className="metric-value">{Math.round(podMass)}</div>
             <div className="metric-unit">kg</div>
           </div>
         </div>

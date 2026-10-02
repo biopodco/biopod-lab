@@ -85,26 +85,4 @@ function carveCups(positions, seg, cups) {
   }
 }
 
-export function estimateVolume(params, radius) {
-  const r = radius * params.stretchX
-  const h = radius * params.stretchY
-  return Math.round((4/3) * Math.PI * r * r * h * 100) / 100
-}
-
-export function estimateSurfaceArea(params, radius) {
-  const { m, n1, n2, n3, stretchX, stretchY } = params
-  const N = 24
-  let area = 0
-  const sc = new THREE.Vector3(radius*stretchX, radius*stretchX, radius*stretchY)
-  for (let i = 0; i < N; i++) {
-    for (let j = 0; j < N; j++) {
-      const p1 = superformula(-Math.PI+2*Math.PI*j/N,     -Math.PI/2+Math.PI*i/N,     m,n1,n2,n3).multiply(sc.clone())
-      const p2 = superformula(-Math.PI+2*Math.PI*(j+1)/N, -Math.PI/2+Math.PI*i/N,     m,n1,n2,n3).multiply(sc.clone())
-      const p3 = superformula(-Math.PI+2*Math.PI*j/N,     -Math.PI/2+Math.PI*(i+1)/N, m,n1,n2,n3).multiply(sc.clone())
-      area += p2.clone().sub(p1).cross(p3.clone().sub(p1)).length() * 0.5
-    }
-  }
-  return Math.round(area * 100) / 100
-}
-
 export const DEFAULT = { m:4, n1:1, n2:1, n3:1, stretchX:1, stretchY:1, flatTop:0, flatBottom:0 }
