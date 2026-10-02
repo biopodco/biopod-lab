@@ -1,6 +1,21 @@
+import { LOAD_CONFIG } from "../config/loads"
 import { waterlineFor } from "../geometry/measure"
 
 export const waterDensity = (salinity) => 1000 + 0.8 * salinity
+
+// Effective mycelium density once it has absorbed water (saturation 0–1).
+export const myceliumDensity = (dryDensity, saturation) =>
+  dryDensity * (1 + saturation * LOAD_CONFIG.myceliumWaterUptake)
+
+// Everything that floats: the mycelium body, saturated growing medium filling
+// the cups (void = hull volume − material volume) and one plant per cup.
+export function floatingMass({ hullVolume, materialVolume, cupCount, growthForm, dryDensity, saturation }) {
+  const { growingMediumDensity, plantMassKg } = LOAD_CONFIG
+  const mycelium = materialVolume * myceliumDensity(dryDensity, saturation)
+  const medium   = Math.max(0, hullVolume - materialVolume) * growingMediumDensity
+  const plants   = cupCount * (plantMassKg[growthForm] ?? plantMassKg.default)
+  return { mycelium, medium, plants, total: mycelium + medium + plants }
+}
 
 // Where a pod of total `mass` (kg) floats. Archimedes: the submerged volume
 // is mass / ρ_water; the waterline is solved on the outer hull, whose cups are

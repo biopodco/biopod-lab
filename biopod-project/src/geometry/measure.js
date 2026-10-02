@@ -37,7 +37,7 @@ export function volumeBelow({ nzA, zs }, h) {
 export function waterlineFor(hull, fraction) {
   if (fraction >= 1) return hull.maxZ
   let lo = hull.minZ, hi = hull.maxZ
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 24; i++) {   // 24 halvings → sub-micron on a metre-scale pod
     const mid = (lo + hi) / 2
     if (volumeBelow(hull, mid) / hull.signedVolume < fraction) lo = mid; else hi = mid
   }

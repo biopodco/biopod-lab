@@ -3,7 +3,8 @@ import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
 import { POD_RADIUS, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry } from "./geometry/pod"
 import { prepareHull, meshVolume, meshSurfaceArea } from "./geometry/measure"
-import { MYCELIUM, floatState, settleFloat } from "./physics/buoyancy"
+import { MYCELIUM, floatState, settleFloat, floatingMass, myceliumDensity } from "./physics/buoyancy"
+import { LOAD_CONFIG } from "./config/loads"
 import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
 import { autoCupRadius, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
 import { growthFormFor } from "./plants/growthForms"
@@ -40,6 +41,7 @@ export default function App() {
   const [wireframe, setWireframe]       = useState(true)
   const [showPlants, setShowPlants]     = useState(true)
   const [myceliumIdx, setMyceliumIdx]   = useState(0)
+  const [saturation, setSaturation]     = useState(LOAD_CONFIG.defaultSaturation) // mycelium water uptake 0–1
   const [morphParams, setMorphParams]   = useState(DEFAULT)
   const [filterIndicator, setFilter]    = useState("OBL") // OBL | FACW | FAC
   const [search, setSearch]             = useState("")
@@ -97,23 +99,40 @@ export default function App() {
   const hullGeometry = useMemo(() => buildGeometry(morphParams, POD_RADIUS, [], segments), [morphParams, segments])
   const hull         = useMemo(() => prepareHull(hullGeometry), [hullGeometry])
 
-  // Cups and waterline depend on each other (cup depth follows the waterline,
-  // the cups remove material mass), so settle them together.
-  const { cups } = useMemo(() => settleFloat(hull, salinity,
-    waterlineY => resolveCups(cupLayout, {
-      manualDepth: planterManual ? manualCups.depth : null,
-      indicator, waterlineY, podHeight: hull.maxZ - hull.minZ,
-    }),
-    c => (hull.volume - cupVoidEstimate(c)) * mycelium.density,
-  ), [hull, salinity, cupLayout, planterManual, manualCups.depth, indicator, mycelium.density])
-  const geometry = useMemo(() => cups.length ? buildGeometry(morphParams, POD_RADIUS, cups, segments) : hullGeometry,
-    [morphParams, cups, hullGeometry, segments])
+  // Cups and waterline depend on each other (cup depth follows the waterline;
+  // the cups swap mycelium for heavier wet medium), so settle them together.
+  // The cup void is estimated while settling, then calibrated once against the
+  // real carved mesh and settled again.
+  const { cups, geometry } = useMemo(() => {
+    const settle = (voidScale) => settleFloat(hull, salinity,
+      waterlineY => resolveCups(cupLayout, {
+        manualDepth: planterManual ? manualCups.depth : null,
+        indicator, waterlineY, podHeight: hull.maxZ - hull.minZ,
+      }),
+      c => floatingMass({ hullVolume: hull.volume, materialVolume: hull.volume - voidScale * cupVoidEstimate(c),
+                          cupCount: c.length, growthForm, dryDensity: mycelium.density, saturation }).total,
+      5).cups
+    const carve = (c) => c.length ? buildGeometry(morphParams, POD_RADIUS, c, segments) : hullGeometry
+    let c = settle(1), g = carve(c)
+    const estimate = cupVoidEstimate(c)
+    if (!planterManual && estimate > 0) {
+      c = settle((hull.volume - meshVolume(g)) / estimate)
+      g.dispose(); g = carve(c)
+    }
+    return { cups: c, geometry: g }
+  }, [hull, hullGeometry, morphParams, segments, salinity, cupLayout, planterManual, manualCups.depth,
+      indicator, growthForm, mycelium.density, saturation])
 
   // Stats from the real (cut) mesh; the final waterline uses the same mass.
   const volume   = useMemo(() => meshVolume(geometry), [geometry])
   const surfArea = useMemo(() => meshSurfaceArea(geometry), [geometry])
-  const podMass  = volume * mycelium.density
-  const buoyancy = useMemo(() => floatState(hull, podMass, salinity), [hull, podMass, salinity])
+  const massAt   = (sat) => floatingMass({ hullVolume: hull.volume, materialVolume: volume, cupCount: cups.length,
+                                           growthForm, dryDensity: mycelium.density, saturation: sat })
+  const mass     = massAt(saturation)
+  const buoyancy = useMemo(() => floatState(hull, mass.total, salinity), [hull, mass.total, salinity])
+  // Same design, bone-dry vs. fully water-logged mycelium
+  const dryPct   = floatState(hull, massAt(0).total, salinity).percentSubmerged
+  const satPct   = floatState(hull, massAt(1).total, salinity).percentSubmerged
 
   const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length
   const cupDepth   = cups.length ? mean(cups.map(c => c.depth)) : 0
@@ -287,7 +306,10 @@ export default function App() {
             {buoyancy.percentSubmerged}% submerged
           </div>
           <div style={{fontSize:8,color:"var(--text-muted)"}}>
-            {mycelium.density} / {buoyancy.waterDensity} kg/m³
+            {Math.round(myceliumDensity(mycelium.density, saturation))} / {buoyancy.waterDensity} kg/m³
+          </div>
+          <div style={{fontSize:8,color:"var(--text-muted)"}}>
+            dry {dryPct}% · saturated {satPct}%
           </div>
           {selectedPlant && (
             <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
@@ -341,24 +363,36 @@ export default function App() {
             <div className="metric-unit">m⁻¹</div>
           </div>
           <div className="metric-card">
-            <div className="metric-label">Pod mass</div>
-            <div className="metric-value">{Math.round(podMass)}</div>
+            <div className="metric-label">Total mass</div>
+            <div className="metric-value">{Math.round(mass.total)}</div>
             <div className="metric-unit">kg</div>
           </div>
         </div>
 
         {/* MATERIAL PROPERTIES */}
         <Accordion id="buoyancy" title="03 · Buoyancy / floats" acc={rightAcc}>
-          {MYCELIUM.map((m, i) => (
-            <button key={i}
-              className={`density-btn ${myceliumIdx===i?"active":""}`}
-              onClick={() => setMyceliumIdx(i)}>
-              <span>{m.label}</span>
-              <span className="density-value">{m.density} kg/m³</span>
-            </button>
-          ))}
+          <div className="density-row">
+            {MYCELIUM.map((m, i) => (
+              <button key={i}
+                className={`density-btn ${myceliumIdx===i?"active":""}`}
+                onClick={() => setMyceliumIdx(i)}>
+                <span>{m.label}</span>
+                <span className="density-value">{m.density} kg/m³</span>
+              </button>
+            ))}
+          </div>
+          <div className="slider-wrapper" style={{marginTop:4}}>
+            <div className="slider-labels"><span>Mycelium saturation</span>
+              <span className="current">{Math.round(saturation * 100)}%</span></div>
+            <input type="range" min="0" max="1" step="0.05" value={saturation}
+              onChange={e => setSaturation(Number(e.target.value))}/>
+          </div>
+          {/* mycelium · growing medium · plants */}
+          <DataRow label="Mass split"
+            value={`${Math.round(mass.mycelium)} · ${Math.round(mass.medium)} · ${Math.round(mass.plants)}`} unit="kg"/>
+          <div className="morph-desc">mycelium · wet medium · plants</div>
           <DataRow label="Water density" value={buoyancy.waterDensity} unit="kg/m³"/>
-          <DataRow label="Submerged"     value={buoyancy.percentSubmerged} unit="%"
+          <DataRow label="Submerged"     value={`${buoyancy.percentSubmerged}% (dry ${dryPct} · sat. ${satPct})`}
             highlight={buoyancy.percentSubmerged<25} warning={buoyancy.percentSubmerged>50}/>
           <DataRow label="Draft depth"
             value={Math.round(buoyancy.draftDepth*100)/100} unit="m"/>
