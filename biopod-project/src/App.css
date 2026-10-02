@@ -183,7 +183,7 @@ body {
   padding: 2px 0;
 }
 
-.data-row .label          { color: var(--text-muted); }
+.data-row .label          { color: var(--text-muted); white-space: nowrap; margin-right: 6px; }
 .data-row .value          { color: var(--text-secondary); font-weight: 500; }
 .data-row .value.highlight { color: var(--new-growth); font-weight: 600; }
 .data-row .value.warning   { color: var(--soft-silt); }
@@ -388,6 +388,9 @@ body {
   cursor: pointer;
   height: 2px;
 }
+
+.morph-row.disabled input[type="range"] { cursor: default; opacity: 0.45; }
+.morph-row.disabled .morph-value       { color: var(--text-secondary); }
 
 /* ── Draft indicator ── */
 .draft-indicator {

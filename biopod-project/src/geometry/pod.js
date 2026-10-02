@@ -18,37 +18,71 @@ export function superformula(theta, phi, m, n1, n2, n3) {
   )
 }
 
-export function buildGeometry(params, radius) {
+// Mesh resolution: full quality, and a lighter one used while a slider is dragged.
+export const POD_SEGMENTS       = 128
+export const POD_SEGMENTS_DRAFT = 48
+
+// Point on the pod hull (z up), with stretch and flat caps applied.
+export function hullPoint(params, radius, theta, phi) {
   const { m, n1, n2, n3, stretchX, stretchY, flatTop, flatBottom } = params
-  const SEG = 48
-  const positions = [], normals = [], indices = []
-  for (let i = 0; i <= SEG; i++) {
-    const phi = -Math.PI / 2 + (Math.PI * i) / SEG
-    for (let j = 0; j <= SEG; j++) {
-      const theta = -Math.PI + (2 * Math.PI * j) / SEG
-      const v = superformula(theta, phi, m, n1, n2, n3)
-      let sx = stretchX, sy = stretchY
-      // Flat cap logic — flatten top/bottom by clamping Y
-      let yVal = v.z * radius * sy
-      if (flatTop > 0 && v.z > 0)   yVal = Math.min(yVal, radius * sy * (1 - flatTop * 0.8))
-      if (flatBottom > 0 && v.z < 0) yVal = Math.max(yVal, -radius * sy * (1 - flatBottom * 0.8))
-      positions.push(v.x * radius * sx, v.y * radius * sx, yVal)
-      const n = v.clone().normalize()
-      normals.push(n.x, n.y, n.z)
+  const v = superformula(theta, phi, m, n1, n2, n3)
+  // Flat cap logic — flatten top/bottom by clamping height
+  let z = v.z * radius * stretchY
+  if (flatTop > 0 && v.z > 0)    z = Math.min(z, radius * stretchY * (1 - flatTop * 0.8))
+  if (flatBottom > 0 && v.z < 0) z = Math.max(z, -radius * stretchY * (1 - flatBottom * 0.8))
+  return [v.x * radius * stretchX, v.y * radius * stretchX, z]
+}
+
+// cups: [{ x, y, radius, floor, rim, clearance }] in pod-local coordinates.
+// Each cup pulls the top surface down to a flat floor, blending back to the
+// surface across a soft rim. The floor never comes closer than `clearance`
+// to the pod's underside: r2(φ) is symmetric, so the underside directly below
+// a top vertex is the vertex in the mirrored row of the grid.
+export function buildGeometry(params, radius, cups = [], seg = POD_SEGMENTS) {
+  const positions = [], indices = []
+  for (let i = 0; i <= seg; i++) {
+    const phi = -Math.PI / 2 + (Math.PI * i) / seg
+    for (let j = 0; j <= seg; j++) {
+      const theta = -Math.PI + (2 * Math.PI * j) / seg
+      positions.push(...hullPoint(params, radius, theta, phi))
     }
   }
-  for (let i = 0; i < SEG; i++) {
-    for (let j = 0; j < SEG; j++) {
-      const a = i * (SEG + 1) + j, b = a + SEG + 1
+  if (cups.length) carveCups(positions, seg, cups)
+  for (let i = 0; i < seg; i++) {
+    for (let j = 0; j < seg; j++) {
+      const a = i * (seg + 1) + j, b = a + seg + 1
       indices.push(a, b, a + 1, b, b + 1, a + 1)
     }
   }
   const geo = new THREE.BufferGeometry()
   geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3))
-  geo.setAttribute("normal",   new THREE.Float32BufferAttribute(normals, 3))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   return geo
+}
+
+function carveCups(positions, seg, cups) {
+  const cols = seg + 1
+  for (let i = Math.ceil(seg / 2); i <= seg; i++) {
+    for (let j = 0; j <= seg; j++) {
+      const k = 3 * (i * cols + j)
+      const x = positions[k], y = positions[k + 1], z = positions[k + 2]
+      let zNew = z, clearance = 0
+      for (const c of cups) {
+        if (c.floor >= z) continue
+        const d = Math.hypot(x - c.x, y - c.y), outer = c.radius * (1 + c.rim)
+        if (d >= outer) continue
+        let t = d <= c.radius ? 1 : (outer - d) / (outer - c.radius)
+        t = t * t * (3 - 2 * t)
+        const zc = z - t * (z - c.floor)
+        if (zc < zNew) { zNew = zc; clearance = c.clearance }
+      }
+      if (zNew < z) {
+        const under = positions[3 * ((seg - i) * cols + j) + 2]
+        positions[k + 2] = Math.min(z, Math.max(zNew, under + clearance))
+      }
+    }
+  }
 }
 
 export function estimateVolume(params, radius) {

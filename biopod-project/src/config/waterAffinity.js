@@ -36,6 +36,23 @@ export const AFFINITY_CONFIG = {
     maxFracOfPod:   0.80,  // never deeper than this fraction of pod height
     floorClearance: 0.08,  // m — material kept between cup floor and pod underside
   },
+
+  // Auto cup radius (m) by growth form, sized to the plug / root ball each
+  // form needs. Each species is varied ±radiusJitter (seeded by its name).
+  cupRadius: {
+    graminoid: 0.11,  // tight clump of blades
+    forb:      0.13,  // rosette needs a little more room
+    shrub:     0.17,  // woody root ball
+    vine:      0.09,  // single crown, stems trail out
+    default:   0.11,
+  },
+  radiusJitter:      0.15,  // ±15 %
+  maxRadiusOfChord:  0.45,  // auto radius ≤ this × spacing between neighbouring cups
+
+  // Cups sit on a ring at this fraction of the pod's half-width, one per lobe.
+  ringFraction: 0.4,
+  // Width of the soft rim blending the cup wall into the pod surface, × cup radius.
+  rimWidth: 0.35,
 }
 
 export function affinityFor(indicator) {

@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo} from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
-import { POD_RADIUS, DEFAULT, buildGeometry, estimateVolume, estimateSurfaceArea } from "./geometry/pod"
+import { POD_RADIUS, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry, estimateVolume, estimateSurfaceArea } from "./geometry/pod"
 import { MYCELIUM, calcBuoyancy } from "./physics/buoyancy"
-import { AFFINITY_CONFIG, affinityFor, targetCupDepth } from "./config/waterAffinity"
+import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
+import { autoCupRadius, layoutCups, resolveCups } from "./geometry/planters"
+import { growthFormFor } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
@@ -25,7 +27,7 @@ function filterPlants(plants, indicator, search) {
 function formatRootZone(offset) {
   const cm = Math.round(offset * 100)
   if (cm === 0) return "at waterline"
-  return `${cm > 0 ? "+" : ""}${(cm / 100).toFixed(2)} m (${cm > 0 ? "above" : "below"} waterline)`
+  return `${cm > 0 ? "+" : ""}${(cm / 100).toFixed(2)} m ${cm > 0 ? "above" : "below"}`
 }
 
 // ── Main App ──────────────────────────────────────────────────
@@ -40,11 +42,26 @@ export default function App() {
   const [filterIndicator, setFilter]    = useState("OBL") // OBL | FACW | FAC
   const [search, setSearch]             = useState("")
   const [selectedPlant, setSelectedPlant] = useState(null)
+  const [planterManual, setPlanterManual] = useState(false)
+  const [manualCups, setManualCups]     = useState({ count: 4, radius: 0.12, depth: 0.5 })
+  // While a morphology slider is being dragged the pod is meshed at a lower
+  // resolution so dragging stays smooth; full resolution returns on release.
+  const [dragging, setDragging]         = useState(false)
   // Default open sections, listed oldest-first: the overflow guard closes from the front.
-  const [leftAcc, setLeftPanel]   = useAccordion(["biotic", "plant"])
-  const [rightAcc, setRightPanel] = useAccordion(["export", "superformula"])
+  const [leftAcc, setLeftPanel]   = useAccordion(["plant", "biotic"])
+  const [rightAcc, setRightPanel] = useAccordion(["planter", "superformula"])
 
   const setParam = (k, v) => setMorphParams(p => ({...p, [k]: v}))
+
+  useEffect(() => {
+    if (!dragging) return
+    const end = () => setDragging(false)
+    window.addEventListener("pointerup", end)
+    window.addEventListener("pointercancel", end)
+    return () => { window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end) }
+  }, [dragging])
+  const startDrag = (e) => { if (e.target.type === "range") setDragging(true) }
+  const segments  = dragging ? POD_SEGMENTS_DRAFT : POD_SEGMENTS
 
   useEffect(() => {
     Promise.all([
@@ -62,17 +79,45 @@ export default function App() {
   const volume   = useMemo(() => estimateVolume(morphParams, POD_RADIUS), [morphParams])
   const surfArea = useMemo(() => estimateSurfaceArea(morphParams, POD_RADIUS), [morphParams])
   const saVRatio = Math.round(surfArea / volume * 100) / 100
-  const geometry = useMemo(() => buildGeometry(morphParams, POD_RADIUS), [morphParams])
-  const buoyancy = useMemo(() => calcBuoyancy(geometry, volume, mycelium.density, salinity),
-    [geometry, volume, mycelium.density, salinity])
+  // Buoyancy is solved on the uncut hull: cups are open-topped wells filled with
+  // growing medium, so they don't change the displaced volume. This also keeps
+  // cup depth (which depends on the waterline) from depending on itself.
+  const hull     = useMemo(() => buildGeometry(morphParams, POD_RADIUS, [], segments), [morphParams, segments])
+  const buoyancy = useMemo(() => calcBuoyancy(hull, volume, mycelium.density, salinity),
+    [hull, volume, mycelium.density, salinity])
 
-  // Plant drives pod height — core ecological linkage
   // Water affinity sets the root zone (cup floor) relative to the physics waterline;
   // it never moves the pod itself. See src/config/waterAffinity.js.
   const indicator  = selectedPlant?.indicator ?? AFFINITY_CONFIG.fallbackIndicator
-  const rootOffset = affinityFor(indicator).rootOffset
-  const cupTarget  = targetCupDepth(indicator, buoyancy.waterlineY, buoyancy.podTop,
-                                    buoyancy.podTop - buoyancy.podBottom)
+  const growthForm = growthFormFor(selectedPlant)
+
+  // Planter cups: automatic (count = symmetry m, radius from growth form,
+  // depth from water affinity) unless the manual override is on.
+  const autoRadius = autoCupRadius(selectedPlant, growthForm)
+  const cupCount   = planterManual ? manualCups.count  : morphParams.m
+  const cupRadius  = planterManual ? manualCups.radius : autoRadius
+  const cupLayout  = useMemo(() => layoutCups(morphParams, POD_RADIUS, cupCount, cupRadius, !planterManual),
+    [morphParams, cupCount, cupRadius, planterManual])
+  const cups = useMemo(() => resolveCups(cupLayout, {
+    manualDepth: planterManual ? manualCups.depth : null,
+    indicator, waterlineY: buoyancy.waterlineY,
+    podHeight:   buoyancy.podTop - buoyancy.podBottom,
+  }), [cupLayout, planterManual, manualCups.depth, indicator, buoyancy])
+  const geometry = useMemo(() => cups.length ? buildGeometry(morphParams, POD_RADIUS, cups, segments) : hull,
+    [morphParams, cups, hull, segments])
+
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length
+  const cupDepth   = cups.length ? mean(cups.map(c => c.depth)) : 0
+  const cupClamped = !planterManual && cups.some(c => c.clamped)
+  // Achieved root zone (cup floor vs. waterline); target offset when there are no cups.
+  const rootOffset = cups.length ? mean(cups.map(c => c.floor)) - buoyancy.waterlineY
+                                 : affinityFor(indicator).rootOffset
+
+  const togglePlanterManual = () => {
+    if (!planterManual) setManualCups({ count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(2),
+                                        depth: +cupDepth.toFixed(2) })
+    setPlanterManual(m => !m)
+  }
 
   const zone = salinity < 0.5 ? "freshwater" : salinity < 30 ? "brackish" : "coastal"
 
@@ -208,16 +253,9 @@ export default function App() {
             <DataRow label="Wetland status" value={selectedPlant.indicator} highlight/>
             <DataRow label="Root zone" value={formatRootZone(rootOffset)}
               highlight={rootOffset > 0} warning={rootOffset < 0}/>
-            <DataRow label="Cup depth" value={cupTarget.depth.toFixed(2)} unit="m"
-              warning={cupTarget.clamped}/>
-            {cupTarget.clamped && (
-              <div style={{fontSize:8,color:"var(--soft-silt)",fontStyle:"italic"}}>
-                cup depth clamped — roots can't reach target height
-              </div>
-            )}
-            <div style={{fontSize:8,color:"var(--text-muted)",marginTop:4,fontStyle:"italic"}}>
-              {selectedPlant.description}
-            </div>
+            <DataRow label="Growth form" value={growthForm}/>
+            <DataRow label="Cup depth" value={`${cupDepth.toFixed(2)} m${cupClamped ? " · clamped" : ""}`}
+              warning={cupClamped}/>
           </div>
         )}
         </Accordion>
@@ -242,7 +280,7 @@ export default function App() {
           </div>
           {selectedPlant && (
             <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
-              {selectedPlant.indicator} → roots {formatRootZone(rootOffset)}
+              {selectedPlant.indicator} → roots {formatRootZone(rootOffset)} waterline
             </div>
           )}
         </div>
@@ -266,7 +304,7 @@ export default function App() {
       </div>
 
       {/* ═══ RIGHT — Material Properties + Morphology ═══ */}
-      <div className="panel-right" ref={setRightPanel}>
+      <div className="panel-right" ref={setRightPanel} onPointerDown={startDrag}>
 
         <div className="panel-right-header">Morphology</div>
 
@@ -325,7 +363,7 @@ export default function App() {
         </Accordion>
 
         {/* Superformula */}
-        <Accordion id="superformula" title="Superformula · longitude (θ)" acc={rightAcc}>
+        <Accordion id="superformula" title="Superformula · θ" acc={rightAcc}>
           <MorphSlider label="Symmetry (m)" value={morphParams.m} min={1} max={12} step={1}
             desc="Rotational lobes → planter cup count"
             onChange={v => setParam("m",v)}/>
@@ -356,6 +394,30 @@ export default function App() {
           <MorphSlider label="Flat bottom" value={morphParams.flatBottom} min={0} max={1} step={0.05}
             desc="Flatten bottom → water contact surface"
             onChange={v => setParam("flatBottom",v)}/>
+        </Accordion>
+
+        {/* PLANTER HOLES */}
+        <Accordion id="planter" title="Planter holes" acc={rightAcc}>
+          <div className="toggle-row" style={{marginBottom:4}}>
+            <button className={`toggle-btn ${!planterManual ? "active":""}`}
+              onClick={() => planterManual && togglePlanterManual()}>auto</button>
+            <button className={`toggle-btn ${planterManual ? "active":""}`}
+              onClick={() => !planterManual && togglePlanterManual()}>manual override</button>
+          </div>
+          <MorphSlider label="Count" value={cupCount} min={0} max={12} step={1}
+            disabled={!planterManual}
+            desc={planterManual ? "Planter cups around the pod" : "Auto · follows Symmetry (m)"}
+            onChange={v => setManualCups(c => ({...c, count: v}))}/>
+          <MorphSlider label="Cup radius" unit="m" min={0.04} max={0.3} step={0.01}
+            value={+(cups[0]?.radius ?? cupRadius).toFixed(2)}
+            disabled={!planterManual}
+            desc={planterManual ? "Plug / root-ball size" : `Auto · ${growthForm} size`}
+            onChange={v => setManualCups(c => ({...c, radius: v}))}/>
+          <MorphSlider label="Cup depth" unit="m" min={0} max={1.5} step={0.01}
+            value={+cupDepth.toFixed(2)}
+            disabled={!planterManual}
+            desc={planterManual ? "Depth below the cup rim" : `Auto · ${indicator} water affinity`}
+            onChange={v => setManualCups(c => ({...c, depth: v}))}/>
         </Accordion>
 
         {/* EXPORT */}

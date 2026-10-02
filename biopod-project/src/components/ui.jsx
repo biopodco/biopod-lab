@@ -32,14 +32,14 @@ export function DataRow({ label, value, highlight, warning, unit }) {
   )
 }
 
-export function MorphSlider({ label, value, min, max, step, desc, onChange }) {
+export function MorphSlider({ label, value, min, max, step, desc, unit, disabled, onChange }) {
   return (
-    <div className="morph-row">
+    <div className={`morph-row ${disabled ? "disabled" : ""}`}>
       <div className="morph-header">
         <span className="morph-label">{label}</span>
-        <span className="morph-value">{value}</span>
+        <span className="morph-value">{value}{unit ? ` ${unit}` : ""}</span>
       </div>
-      <input type="range" min={min} max={max} step={step} value={value}
+      <input type="range" min={min} max={max} step={step} value={value} disabled={disabled}
         onChange={e => onChange(Number(e.target.value))}/>
       <div className="morph-desc">{desc}</div>
     </div>
