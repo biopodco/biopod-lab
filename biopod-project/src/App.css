@@ -84,6 +84,8 @@ body {
 }
 
 /* ── Panel headers ── */
+.panel-header, .panel-right-header { text-align: center; }
+.panel-header h1 { margin-bottom: 2px; }
 .panel-header h1 {
   font-family: var(--font-ui);
   font-size: 10px;
@@ -302,6 +304,7 @@ body {
 }
 
 .species-card .species-name {
+  text-align: center;
   font-style: italic;
   font-size: 10px;
   color: var(--dark-marsh);
@@ -317,6 +320,7 @@ body {
 }
 
 .metric-card {
+  text-align: center;
   background: var(--bg-card);
   border-radius: var(--radius-md);
   padding: 8px;
@@ -386,7 +390,8 @@ body {
   width: 100%;
   accent-color: var(--new-growth);
   cursor: pointer;
-  height: 2px;
+  height: 14px;
+  margin: 0;
 }
 
 .morph-row.disabled input[type="range"] { cursor: default; opacity: 0.45; }

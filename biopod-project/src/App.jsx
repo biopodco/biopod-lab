@@ -270,7 +270,7 @@ export default function App() {
         <div className={`canvas-overlay overlay-zone zone-badge ${zone}`}>{zone} zone</div>
 
         <div className="canvas-overlay" style={{
-          top:16, left:16, background:"rgba(245,240,232,0.92)",
+          top:16, left:16, background:"rgba(245,240,232,0.92)", textAlign:"center",
           border:"1px solid var(--border-strong)",
           borderRadius:"var(--radius-md)", padding:"8px 12px"
         }}>
