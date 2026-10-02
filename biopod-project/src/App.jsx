@@ -9,6 +9,18 @@ import { Accordion, DataRow, MorphSlider } from "./components/ui"
 import { useAccordion } from "./components/accordion"
 import "./App.css"
 
+const PLANT_LIST_LIMIT = 60
+
+function filterPlants(plants, indicator, search) {
+  const list = plants?.[indicator] || []
+  const q = search.trim().toLowerCase()
+  if (!q) return list.slice(0, PLANT_LIST_LIMIT)
+  return list.filter(p =>
+    p.scientific_name.toLowerCase().includes(q) ||
+    p.common_name.toLowerCase().includes(q)
+  ).slice(0, PLANT_LIST_LIMIT)
+}
+
 // ── Main App ──────────────────────────────────────────────────
 export default function App() {
   const [biopodData, setBiopodData]     = useState(null)
@@ -35,6 +47,7 @@ export default function App() {
     ]).then(([master, nwpl]) => {
       setBiopodData(master)
       setPlants(nwpl)
+      setSelectedPlant(nwpl?.OBL?.[0] ?? null)
       setLoading(false)
     })
   }, [])
@@ -46,23 +59,24 @@ export default function App() {
   const buoyancy = calcBuoyancy(volume, mycelium.density, salinity)
 
   // Plant drives pod height — core ecological linkage
-  const affinityOffset = selectedPlant ? waterAffinityOffset(selectedPlant.wetland_indicator) : 0
+  const affinityOffset = selectedPlant ? waterAffinityOffset(selectedPlant.indicator) : 0
   // Pod rests at: waterlineY + its own radius above water + affinity offset
   const podYOffset = buoyancy.waterlineY + POD_RADIUS + affinityOffset
 
   const zone = salinity < 0.5 ? "freshwater" : salinity < 30 ? "brackish" : "coastal"
 
   // Filtered plant list
-  const filteredPlants = useMemo(() => {
-    if (!plants) return []
-    const list = plants[filterIndicator] || []
-    if (!search.trim()) return list.slice(0, 60)
-    const q = search.toLowerCase()
-    return list.filter(p =>
-      p.scientific_name.toLowerCase().includes(q) ||
-      p.common_name.toLowerCase().includes(q)
-    ).slice(0, 60)
-  }, [plants, filterIndicator, search])
+  const filteredPlants = useMemo(() => filterPlants(plants, filterIndicator, search),
+    [plants, filterIndicator, search])
+
+  // Switching category keeps the card and 3D view consistent: if the selected
+  // plant isn't in the new category, select the first species in the new list.
+  const chooseIndicator = (ind) => {
+    setFilter(ind)
+    if (selectedPlant?.indicator === ind) return
+    const list = filterPlants(plants, ind, search)
+    setSelectedPlant(list[0] ?? plants?.[ind]?.[0] ?? null)
+  }
 
   const waterQuality = biopodData?.water_quality?.parameters || {}
 
@@ -119,7 +133,7 @@ export default function App() {
             {["OBL","FACW","FAC"].map(ind => (
               <button key={ind}
                 className={`toggle-btn ${filterIndicator===ind?"active":""}`}
-                onClick={() => setFilter(ind)}
+                onClick={() => chooseIndicator(ind)}
                 style={{fontSize:8}}
               >{ind}</button>
             ))}
@@ -153,19 +167,7 @@ export default function App() {
           }}>
             {filteredPlants.map(p => (
               <button key={p.scientific_name}
-                onClick={() => {
-                  const newSelection = selectedPlant?.scientific_name === p.scientific_name ? null : p;
-                  setSelectedPlant(newSelection);
-
-                  // THIS IS THE DESIGN DRIVER
-                  if (newSelection.indicator === 'OBL') {
-                    setPodYOffset(-0.4); 
-                    setParam("n1", 2.5); 
-                  } else if (newSelection.indicator === 'FAC') {
-                    setPodYOffset(0.5);  
-                    setParam("n1", 0.8); 
-                  }
-                }}
+                onClick={() => setSelectedPlant(p)}
                 style={{
                   background: selectedPlant?.scientific_name===p.scientific_name
                     ? "var(--dark-marsh)" : "transparent",
@@ -194,7 +196,7 @@ export default function App() {
           <div className="species-card">
             <div className="species-name">{selectedPlant.scientific_name}</div>
             <DataRow label="Common name"   value={selectedPlant.common_name}/>
-            <DataRow label="Wetland status" value={selectedPlant.wetland_indicator} highlight/>
+            <DataRow label="Wetland status" value={selectedPlant.indicator} highlight/>
             <DataRow label="Pod offset"
               value={affinityOffset > 0 ? `+${affinityOffset}m (higher)` :
                      affinityOffset < 0 ? `${affinityOffset}m (lower)` : "neutral"}
@@ -226,7 +228,7 @@ export default function App() {
           </div>
           {selectedPlant && (
             <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
-              {selectedPlant.wetland_indicator} → pod {affinityOffset>0?"↑ higher":"↓ lower"}
+              {selectedPlant.indicator} → pod {affinityOffset>0?"↑ higher":affinityOffset<0?"↓ lower":"· neutral"}
             </div>
           )}
         </div>
