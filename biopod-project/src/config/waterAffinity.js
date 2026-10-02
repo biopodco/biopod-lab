@@ -44,6 +44,7 @@ export const AFFINITY_CONFIG = {
     forb:      0.13,  // rosette needs a little more room
     shrub:     0.17,  // woody root ball
     vine:      0.09,  // single crown, stems trail out
+    aquatic:   0.10,  // free-floating: just an open water pocket
     default:   0.11,
   },
   radiusJitter:      0.15,  // ±15 %

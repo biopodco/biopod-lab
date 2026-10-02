@@ -3,14 +3,40 @@
 // Neither the NWPL list nor biopod_master.json carries a growth-habit field
 // (master's `growth_form` is null; NWPL has no family either), so forms are
 // assigned by GENUS, with common-name keywords as a fallback for genera not
-// listed here. Genera deliberately left unmapped (floating/submerged aquatics,
+// listed here. Free-floating aquatics get their own "aquatic" form. Genera
+// deliberately left unmapped (rooted submerged / floating-leaved aquatics,
 // clubmosses, glassworts, pitcher plants) use the "default" form.
+// SPECIES_OVERRIDES is checked first, for species that differ from their genus.
 
-export const GROWTH_FORMS = ["graminoid", "forb", "shrub", "vine", "default"]
+export const GROWTH_FORMS = ["graminoid", "forb", "shrub", "vine", "aquatic", "default"]
+
+// Species whose habit differs from the rest of their genus.
+export const SPECIES_OVERRIDES = {
+  "Rubus dalibarda":         "forb",   // dewdrop: low herbaceous, not a bramble
+  "Rubus arcticus":          "forb",   // arctic bramble, herbaceous
+  "Rubus chamaemorus":       "forb",   // cloudberry, herbaceous
+  "Rubus pubescens":         "forb",   // dwarf red raspberry, herbaceous runners
+  "Rubus hispidus":          "vine",   // bristly dewberry, trailing
+  "Rubus hispidoides":       "vine",   // bog dewberry, trailing
+  "Toxicodendron radicans":  "vine",   // eastern poison ivy, climbing
+  "Vaccinium macrocarpon":   "vine",   // large cranberry, trailing
+  "Vaccinium oxycoccos":     "vine",   // small cranberry, trailing
+  "Gaultheria hispidula":    "vine",   // creeping-snowberry
+  "Hypericum densiflorum":   "shrub",  // bushy St. John's-wort
+  "Hypericum kalmianum":     "shrub",  // Kalm's St. John's-wort
+}
+
+// Free-floating aquatics: they live on/in open water, not in planter cups.
+export const UNSUITED_FOR_CUPS = new Set(["aquatic"])
 
 const words = s => s.trim().split(/\s+/)
 
 const GENERA = {
+  // Free-floating aquatics (duckweeds, bladderworts, floating ferns …)
+  aquatic: words(`
+  Azolla Ceratophyllum Eichhornia Hydrocharis Landoltia Lemna Limnobium Pistia Salvinia
+  Spirodela Utricularia Wolffia Wolffiella
+  `),
   // Poaceae, Cyperaceae, Juncaceae + other grass-like / strap-leaved plants
   graminoid: words(`
   Acorus Agrostis Alopecurus Amphicarpum Andropogon Anthoxanthum Arthraxon Arundinaria
@@ -95,6 +121,8 @@ const KEYWORDS = [
 
 export function growthFormFor(plant) {
   if (!plant) return "default"
+  const override = SPECIES_OVERRIDES[plant.scientific_name]
+  if (override) return override
   const genus = plant.scientific_name.split(" ")[0]
   const byGenus = BY_GENUS.get(genus)
   if (byGenus) return byGenus

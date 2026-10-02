@@ -13,6 +13,7 @@ export const PLANT_CONFIG = {
     forb:      { emergent: 0.55, leaves: 12, hue: 0.30, sat: 0.42, light: 0.32 },
     shrub:     { emergent: 0.80, leaves: 60, hue: 0.29, sat: 0.38, light: 0.28 },
     vine:      { emergent: 0.35, leaves: 36, hue: 0.27, sat: 0.45, light: 0.33 },
+    aquatic:   { emergent: 0.00, leaves: 28, hue: 0.26, sat: 0.55, light: 0.40 },
     default:   { emergent: 0.35, leaves: 12, hue: 0.24, sat: 0.35, light: 0.36 },
   },
   // per-species variation, seeded by scientific name
@@ -228,6 +229,18 @@ function vine(b, { rand, depth, H, n, leafA, leafB, sway, spread, stemColor }) {
   }
 }
 
+function aquatic(b, { rand, depth, n, leafA, leafB, sway, spread }) {
+  // free-floating fronds (duckweed-like) on the water pocket at the cup floor
+  const z = Math.min(0.03, depth * 0.5)
+  for (let k = 0; k < n; k++) {
+    const dir = rand() * Math.PI * 2, d = horizontal(dir)
+    const at = v3((rand() - 0.5) * spread * 1.6, (rand() - 0.5) * spread * 1.6, z + rand() * 0.004)
+    const L = 0.018 + rand() * 0.014
+    ribbon(b, cubic(at, at.clone().addScaledVector(d, L * 0.33), at.clone().addScaledVector(d, L * 0.66), at.clone().addScaledVector(d, L)),
+      { side: perp(dir), width: broadLeaf(L * 0.8), segments: 3, colorA: leafA, colorB: leafB, sway: sway * 0.15, phase: rand() * 6.28 })
+  }
+}
+
 function fallback(b, { rand, depth, H, n, leafA, leafB, sway, spread }) {
   // low mound of short, broad, strongly arching leaves
   for (let k = 0; k < n; k++) {
@@ -242,7 +255,7 @@ function fallback(b, { rand, depth, H, n, leafA, leafB, sway, spread }) {
   }
 }
 
-const FORM_BUILDERS = { graminoid, forb, shrub, vine, default: fallback }
+const FORM_BUILDERS = { graminoid, forb, shrub, vine, aquatic, default: fallback }
 
 // One plant cluster for `plant`, seated at the origin (cup floor) of a cup
 // `depth` deep and `cupRadius` wide. Same species → same geometry.

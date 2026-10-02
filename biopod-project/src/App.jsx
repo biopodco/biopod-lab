@@ -7,7 +7,7 @@ import { MYCELIUM, floatState, settleFloat, floatingMass, myceliumDensity } from
 import { LOAD_CONFIG } from "./config/loads"
 import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
 import { autoCupRadius, autoFlatTop, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
-import { growthFormFor } from "./plants/growthForms"
+import { growthFormFor, UNSUITED_FOR_CUPS } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
@@ -289,7 +289,12 @@ export default function App() {
             <DataRow label="Wetland status" value={selectedPlant.indicator} highlight/>
             <DataRow label="Root zone" value={formatRootZone(rootOffset)}
               highlight={rootOffset > 0} warning={rootOffset < 0}/>
-            <DataRow label="Growth form" value={growthForm}/>
+            <DataRow label="Growth form" value={growthForm} warning={UNSUITED_FOR_CUPS.has(growthForm)}/>
+            {UNSUITED_FOR_CUPS.has(growthForm) && (
+              <div className="planter-note">
+                ⚠ Free-floating aquatic — needs open water; not suited to planter cups
+              </div>
+            )}
             <DataRow label="Cup depth" value={`${cupDepth.toFixed(2)} m${cupClamped ? " · clamped" : ""}`}
               warning={cupClamped}/>
           </div>
