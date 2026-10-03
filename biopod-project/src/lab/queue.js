@@ -102,6 +102,11 @@ export async function flush() {
   }
 }
 
+// Rows still waiting to upload (e.g. gallery entries shared while offline).
+export function pendingRows(table) {
+  return read(KEY).filter(it => it.table === table).map(it => it.row)
+}
+
 export function subscribeStatus(l) { listeners.add(l); return () => listeners.delete(l) }
 export function getStatus() { return snapshot }
 
