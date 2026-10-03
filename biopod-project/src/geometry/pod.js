@@ -88,4 +88,6 @@ function carveCups(positions, seg, cups) {
   }
 }
 
-export const DEFAULT = { m:4, n1:1, n2:1, n3:1, stretchX:1, stretchY:1, flatTop:0, flatBottom:0 }
+// Default form: a rounded square in plan and profile (superellipse, n = 4),
+// matching the boxy standard module. n = 1 would give a diamond.
+export const DEFAULT = { m:4, n1:4, n2:4, n3:4, stretchX:1, stretchY:1, flatTop:0, flatBottom:0 }

@@ -6,7 +6,7 @@ import { prepareHull, meshVolume, meshSurfaceArea } from "./geometry/measure"
 import { MYCELIUM, floatState, settleFloat, floatingMass, myceliumDensity } from "./physics/buoyancy"
 import { LOAD_CONFIG } from "./config/loads"
 import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
-import { autoCupRadius, autoFlatTop, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
+import { autoCupRadius, planCupPlacement, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
 import { growthFormFor, UNSUITED_FOR_CUPS } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE } from "./components/Scene"
@@ -93,12 +93,14 @@ export default function App() {
   const cupRadius  = planterManual ? manualCups.radius : autoRadius
   // Too steep a top for clean cups → a small automatic flat top. podParams is
   // what the pod is actually built from; the Flat top slider keeps the user's value.
-  const autoFlat  = useMemo(() => autoFlatTop(morphParams, POD_HALF, cupCount, cupRadius),
+  // Steep top → move cups inward first, else a small automatic flat top.
+  const placement = useMemo(() => planCupPlacement(morphParams, POD_HALF, cupCount, cupRadius),
     [morphParams, cupCount, cupRadius])
+  const autoFlat  = placement.flat
   const podParams = useMemo(() => autoFlat?.auto ? { ...morphParams, flatTop: autoFlat.flatTop } : morphParams,
     [morphParams, autoFlat])
-  const cupLayout  = useMemo(() => layoutCups(podParams, POD_HALF, cupCount, cupRadius, !planterManual),
-    [podParams, cupCount, cupRadius, planterManual])
+  const cupLayout  = useMemo(() => layoutCups(podParams, POD_HALF, cupCount, cupRadius, !planterManual, placement.ringFraction),
+    [podParams, cupCount, cupRadius, planterManual, placement.ringFraction])
 
   // Outer hull (no cups): the waterline is solved on it, with the cups'
   // contents counted as part of the floating mass.
@@ -479,6 +481,9 @@ export default function App() {
             disabled={!planterManual}
             desc={planterManual ? "Depth below the cup rim" : `Auto · ${indicator} water affinity`}
             onChange={v => setManualCups(c => ({...c, depth: v / 100}))}/>
+          {placement.inward && (
+            <div className="planter-note">Cups moved inward to the flatter crown so they cut cleanly</div>
+          )}
           {autoFlat && (
             <div className="planter-note">
               Top too steep for clean cups ({Math.round(autoFlat.slopeDeg)}°)

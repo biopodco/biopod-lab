@@ -15,7 +15,8 @@ export function autoCupRadius(plant, growthForm) {
 // step over depending on the superformula exponents, so pick the phase whose
 // radius is larger. Each cup carries the hull's top and underside heights at
 // its centre (pod-local z, z up).
-export function layoutCups(params, half, count, cupRadius, clampToSpacing) {
+export function layoutCups(params, half, count, cupRadius, clampToSpacing,
+                           ringFraction = AFFINITY_CONFIG.ringFraction) {
   if (count < 1) return []
   const { m, n1, n2, n3 } = params
   const r1 = th => superformula(th, 0, m, n1, n2, n3).length()
@@ -25,7 +26,7 @@ export function layoutCups(params, half, count, cupRadius, clampToSpacing) {
   for (let k = 0; k < count; k++) {
     const theta = phase + k * step
     const [ex, ey] = hullPoint(params, half, theta, 0)
-    const rho = AFFINITY_CONFIG.ringFraction * Math.hypot(ex, ey)
+    const rho = ringFraction * Math.hypot(ex, ey)
     const { top, bottom } = surfaceAt(params, half, theta, rho)
     let r = cupRadius
     if (clampToSpacing && count > 1)
@@ -53,11 +54,12 @@ export function surfaceAt(params, half, theta, rho) {
 //   { flatTop, auto, needed, slopeDeg, partial }
 //   flatTop: value to build with · auto: we raised it · needed: value for
 //   fully clean wells · partial: flatTop < needed (capped at maxFlatTop).
-export function autoFlatTop(params, half, count, cupRadius) {
+// Steepest top slope across any cup, and the lowest point of the top just
+// past the cups' rims (where a flat top would have to reach).
+function cupSlopes(params, half, layout) {
   const cfg = AFFINITY_CONFIG.autoFlatTop
-  if (!cfg.enabled || count < 1) return null
   let maxSlope = 0, plateauZ = Infinity
-  for (const c of layoutCups(params, half, count, cupRadius, true)) {
+  for (const c of layout) {
     const theta = Math.atan2(c.y, c.x), rho = Math.hypot(c.x, c.y)
     const zIn  = surfaceAt(params, half, theta, Math.max(0, rho - c.radius)).top
     const zOut = surfaceAt(params, half, theta, rho + c.radius).top
@@ -66,6 +68,35 @@ export function autoFlatTop(params, half, count, cupRadius) {
     const edge = rho + c.radius * (1 + AFFINITY_CONFIG.rimWidth) + cfg.wallMargin
     plateauZ = Math.min(plateauZ, surfaceAt(params, half, theta, edge).top)
   }
+  return { maxSlope, plateauZ }
+}
+
+// Where to put the cups so they cut cleanly. First choice: the configured
+// ring. If the top is too steep there, move the ring inward (towards the
+// flatter crown) as long as the cups don't crowd each other. Only if that
+// fails, fall back to an automatic flat top.
+//   → { ringFraction, inward, flat }   (flat = autoFlatTop result or null)
+export function planCupPlacement(params, half, count, cupRadius) {
+  const { ringFraction, minRingFraction, maxRadiusOfChord, autoFlatTop: cfg } = AFFINITY_CONFIG
+  const none = { ringFraction, inward: false, flat: null }
+  if (!cfg.enabled || count < 1) return none
+  const steep = f => cupSlopes(params, half, layoutCups(params, half, count, cupRadius, false, f)).maxSlope > cfg.maxSlope
+  if (!steep(ringFraction)) return none
+  for (let f = ringFraction - 0.02; f >= minRingFraction - 1e-9; f -= 0.02) {
+    if (count > 1) {
+      const [ex, ey] = hullPoint(params, half, 0, 0)
+      const chord = 2 * f * Math.hypot(ex, ey) * Math.sin(Math.PI / count)
+      if (cupRadius > maxRadiusOfChord * chord) break          // cups would crowd
+    }
+    if (!steep(f)) return { ringFraction: f, inward: true, flat: null }
+  }
+  return { ...none, flat: autoFlatTop(params, half, count, cupRadius) }
+}
+
+export function autoFlatTop(params, half, count, cupRadius) {
+  const cfg = AFFINITY_CONFIG.autoFlatTop
+  if (!cfg.enabled || count < 1) return null
+  const { maxSlope, plateauZ } = cupSlopes(params, half, layoutCups(params, half, count, cupRadius, true))
   if (maxSlope <= cfg.maxSlope) return null
   // hullPoint clamps the top at  half.z · stretchY · (1 − 0.8 · flatTop)
   const needed = Math.min(1, (1 - plateauZ / (half.z * params.stretchY)) / 0.8)

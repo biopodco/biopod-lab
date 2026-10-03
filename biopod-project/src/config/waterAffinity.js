@@ -36,7 +36,7 @@ export const AFFINITY_CONFIG = {
 
   cupDepth: {
     min:            0.02,  // m — always cut at least a shallow seat for the plug
-    maxFracOfPod:   0.80,  // never deeper than this fraction of pod height
+    maxFracOfPod:   0.90,  // never deeper than this fraction of pod height
     floorClearance: 0.015, // m — material kept between cup floor and pod underside
   },
 
@@ -55,6 +55,9 @@ export const AFFINITY_CONFIG = {
 
   // Cups sit on a ring at this fraction of the pod's half-width, one per lobe.
   ringFraction: 0.4,
+  // If the top is too steep at that ring, cups may move inward down to this
+  // fraction (before any automatic flat top is considered).
+  minRingFraction: 0.2,
   // Width of the soft rim blending the cup wall into the pod surface, × cup radius.
   rimWidth: 0.35,
 
