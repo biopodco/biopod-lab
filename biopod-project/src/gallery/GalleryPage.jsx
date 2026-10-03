@@ -7,6 +7,9 @@ import { MYCELIUM } from "../physics/buoyancy"
 import { StatusDot } from "../lab/StatusDot"
 import { useGalleryEntries } from "./useGalleryEntries"
 import { PodScene } from "./PodScene"
+import { useAdmin } from "./admin/useAdmin"
+import { LoginCard, AdminBar, SessionsPanel } from "./admin/AdminPanel"
+import { deleteEntry } from "./admin/adminData"
 import "../App.css"
 import "./gallery.css"
 
@@ -39,7 +42,7 @@ function Annotation({ entry }) {
   )
 }
 
-function Cell({ entry, index, active, onActivate, onOpen }) {
+function Cell({ entry, index, active, onActivate, onOpen, onDelete }) {
   const ref = useRef()
   const onScreen = useOnScreen(ref)
   const [seen, setSeen] = useState(false)
@@ -65,6 +68,26 @@ function Cell({ entry, index, active, onActivate, onOpen }) {
         </View>
       )}
       {active && <Annotation entry={entry}/>}
+      {onDelete && !entry.pending && <DeleteButton entry={entry} onDelete={onDelete}/>}
+    </div>
+  )
+}
+
+function DeleteButton({ entry, onDelete }) {
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const stop = (e) => e.stopPropagation()
+  return (
+    <div className="cell-delete" onPointerUp={stop} onClick={stop}>
+      {!confirm && <button className="toggle-btn" onClick={() => setConfirm(true)}>delete</button>}
+      {confirm && <>
+        <span>Delete No. {numberLabel(entry)}?</span>
+        <button className="toggle-btn active" disabled={busy}
+          onClick={async () => { setBusy(true); setErr(null); try { await onDelete(entry) } catch (e) { setErr(e.message) } finally { setBusy(false); setConfirm(false) } }}>yes</button>
+        <button className="toggle-btn" onClick={() => setConfirm(false)}>no</button>
+      </>}
+      {err && <span className="admin-warn">{err}</span>}
     </div>
   )
 }
@@ -119,7 +142,15 @@ function DetailCard({ entry, onClose }) {
 export default function GalleryPage() {
   const params = new URLSearchParams(location.search)
   const kiosk = params.has("kiosk")
-  const { entries, loaded, error } = useGalleryEntries()
+  const adminMode = params.has("admin")
+  const { entries, loaded, error, setServer } = useGalleryEntries()
+  const auth = useAdmin()
+  const isAdmin = adminMode && auth.state === "admin"
+  const [tab, setTab] = useState("gallery")
+  const removeEntry = async (entry) => {
+    await deleteEntry(entry.id)
+    setServer(rows => rows.filter(r => r.id !== entry.id))
+  }
   const [active, setActive] = useState(null)
   const [open, setOpen] = useState(null)
   const scroller = useRef()
@@ -136,12 +167,15 @@ export default function GalleryPage() {
           </div>
         </header>
       )}
+      {adminMode && auth.state !== "admin" && auth.state !== "loading" && <LoginCard auth={auth}/>}
+      {isAdmin && <AdminBar auth={auth} tab={tab} setTab={setTab}/>}
+      {isAdmin && tab === "sessions" && <SessionsPanel entries={entries}/>}
       {error && <div className="gallery-empty">Could not load the gallery ({error}). Retrying…</div>}
       {loaded && !entries.length && !error && <div className="gallery-empty">No pods shared yet.</div>}
-      <div className="grid">
+      <div className="grid" hidden={isAdmin && tab === "sessions"}>
         {entries.map((e, i) => (
           <Cell key={e.id} entry={e} index={i} active={active === e.id}
-            onActivate={setActive} onOpen={setOpen}/>
+            onActivate={setActive} onOpen={setOpen} onDelete={isAdmin ? removeEntry : null}/>
         ))}
       </div>
       {/* One WebGL context for the whole grid: each cell is a scissored viewport. */}
