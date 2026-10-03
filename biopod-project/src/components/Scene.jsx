@@ -2,6 +2,11 @@ import { useRef, useMemo, useEffect, useLayoutEffect } from "react"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 import { PLANT_CONFIG, buildPlantCluster, plantMaterial, swayUniforms } from "../plants/buildPlants"
+import { POD_SIZE } from "../geometry/pod"
+
+// Camera, zoom limits and water were tuned for a 1.8 m pod; scale them to the
+// default pod so it fills the view the same way.
+export const SCENE_SCALE = POD_SIZE.width / 1.8
 
 // ── Water plane ───────────────────────────────────────────────
 export function WaterPlane({ waterlineY, salinity }) {
@@ -12,13 +17,14 @@ export function WaterPlane({ waterlineY, salinity }) {
     const t = clock.getElapsedTime()
     const pos = meshRef.current.geometry.attributes.position
     for (let i = 0; i < pos.count; i++) {
-      pos.setZ(i, Math.sin(pos.getX(i)*0.5+t)*0.04 + Math.sin(pos.getY(i)*0.4+t*0.7)*0.03)
+      const x = pos.getX(i) / SCENE_SCALE, y = pos.getY(i) / SCENE_SCALE
+      pos.setZ(i, (Math.sin(x*0.5+t)*0.04 + Math.sin(y*0.4+t*0.7)*0.03) * SCENE_SCALE)
     }
     pos.needsUpdate = true
   })
   return (
     <mesh ref={meshRef} rotation={[-Math.PI/2,0,0]} position={[0,waterlineY,0]}>
-      <planeGeometry args={[24,24,40,40]}/>
+      <planeGeometry args={[24 * SCENE_SCALE, 24 * SCENE_SCALE, 40, 40]}/>
       <meshStandardMaterial color={color} transparent opacity={0.55} roughness={0.1}/>
     </mesh>
   )
@@ -57,8 +63,9 @@ export function BiopodMesh({ geometry, wireframe }) {
 export function Plants({ plant, form, cups }) {
   const meshRef = useRef()
   const count  = cups.length
-  const depth  = count ? Math.round(cups.reduce((a, c) => a + c.depth, 0) / count * 100) / 100 : 0
-  const radius = count ? Math.round(cups[0].radius * 100) / 100 : 0
+  // rounded to mm so tiny waterline changes don't rebuild the plant geometry
+  const depth  = count ? Math.round(cups.reduce((a, c) => a + c.depth, 0) / count * 1000) / 1000 : 0
+  const radius = count ? Math.round(cups[0].radius * 1000) / 1000 : 0
   const budget = Math.max(3, Math.floor(PLANT_CONFIG.maxLeaves / Math.max(1, count)))
 
   const geometry = useMemo(() => buildPlantCluster(plant, form, depth, radius, budget),

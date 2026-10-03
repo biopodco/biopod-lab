@@ -6,7 +6,12 @@ import { seededRandom } from "./random"
 // ═══════════════════════════════════════════════════════════════
 export const PLANT_CONFIG = {
   maxLeaves: 600,         // cap across ALL cups (leaves per cup = maxLeaves / cups)
-  swayAmplitude: 0.035,   // m of tip movement
+  swayAmplitude: 0.012,   // m of tip movement (real size)
+  // The form builders below are written in reference units (sized for a 1.8 m
+  // pod); `scale` shrinks the finished plant to suit the 0.43 m module.
+  // Cup depth and width are converted, so plants still sit on the real cup floor.
+  // Real emergent height = emergent × scale (graminoid ≈ 0.26 m).
+  scale: 0.35,
   // emergent = height above the cup rim; leaves = base leaf count per cluster
   forms: {
     graminoid: { emergent: 0.75, leaves: 16, hue: 0.25, sat: 0.45, light: 0.34 },
@@ -271,9 +276,10 @@ export function buildPlantCluster(plant, form, depth, cupRadius, leafBudget) {
   const leafB = new THREE.Color().setHSL(hue - 0.02, cfg.sat * 0.9, Math.min(0.7, light * 1.45))
   const flowerColor = rand() < 0.75 ? new THREE.Color(flowerColors[Math.floor(rand() * flowerColors.length)]) : null
 
+  const s = PLANT_CONFIG.scale
   const b = new Builder()
   FORM_BUILDERS[form in FORM_BUILDERS ? form : "default"](b, {
-    rand, depth,
+    rand, depth: depth / s,
     H: cfg.emergent * jitter(v.height),
     // forb flower petals (6) come out of the same leaf budget
     n: Math.max(3, Math.min(leafBudget - (form === "forb" && flowerColor ? 6 : 0),
@@ -281,9 +287,11 @@ export function buildPlantCluster(plant, form, depth, cupRadius, leafBudget) {
     leafA, leafB, flowerColor,
     stemColor: new THREE.Color(PLANT_CONFIG.stemColor),
     sway: PLANT_CONFIG.swayAmplitude,
-    spread: cupRadius * 0.8,
+    spread: cupRadius * 0.8 / s,
   })
   const geometry = b.build()
+  geometry.scale(s, s, s)   // aSway is not scaled: swayAmplitude is already real metres
+  geometry.computeBoundingSphere()
   geometry.userData.leaves = b.leaves
   return geometry
 }

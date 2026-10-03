@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo} from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
-import { POD_RADIUS, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry } from "./geometry/pod"
+import { POD_SIZE, POD_HALF, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry } from "./geometry/pod"
 import { prepareHull, meshVolume, meshSurfaceArea } from "./geometry/measure"
 import { MYCELIUM, floatState, settleFloat, floatingMass, myceliumDensity } from "./physics/buoyancy"
 import { LOAD_CONFIG } from "./config/loads"
@@ -9,7 +9,7 @@ import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
 import { autoCupRadius, autoFlatTop, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
 import { growthFormFor, UNSUITED_FOR_CUPS } from "./plants/growthForms"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
-import { WaterPlane, BiopodMesh, Plants } from "./components/Scene"
+import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
 import { useAccordion } from "./components/accordion"
 import "./App.css"
@@ -26,10 +26,10 @@ function filterPlants(plants, indicator, search) {
   ).slice(0, PLANT_LIST_LIMIT)
 }
 
-function formatRootZone(offset) {
-  const cm = Math.round(offset * 100)
+function formatRootZone(offset, suffix = "") {
+  const cm = Math.round(offset * 1000) / 10      // to the mm
   if (cm === 0) return "at waterline"
-  return `${cm > 0 ? "+" : ""}${(cm / 100).toFixed(2)} m ${cm > 0 ? "above" : "below"}`
+  return `${cm > 0 ? "+" : ""}${cm.toFixed(1)} cm ${cm > 0 ? "above" : "below"}${suffix}`
 }
 
 // ── Main App ──────────────────────────────────────────────────
@@ -47,7 +47,7 @@ export default function App() {
   const [search, setSearch]             = useState("")
   const [selectedPlant, setSelectedPlant] = useState(null)
   const [planterManual, setPlanterManual] = useState(false)
-  const [manualCups, setManualCups]     = useState({ count: 4, radius: 0.12, depth: 0.5 })
+  const [manualCups, setManualCups]     = useState({ count: 4, radius: 0.03, depth: 0.08 }) // m
   // While a morphology slider is being dragged the pod is meshed at a lower
   // resolution so dragging stays smooth; full resolution returns on release.
   const [dragging, setDragging]         = useState(false)
@@ -93,16 +93,16 @@ export default function App() {
   const cupRadius  = planterManual ? manualCups.radius : autoRadius
   // Too steep a top for clean cups → a small automatic flat top. podParams is
   // what the pod is actually built from; the Flat top slider keeps the user's value.
-  const autoFlat  = useMemo(() => autoFlatTop(morphParams, POD_RADIUS, cupCount, cupRadius),
+  const autoFlat  = useMemo(() => autoFlatTop(morphParams, POD_HALF, cupCount, cupRadius),
     [morphParams, cupCount, cupRadius])
   const podParams = useMemo(() => autoFlat?.auto ? { ...morphParams, flatTop: autoFlat.flatTop } : morphParams,
     [morphParams, autoFlat])
-  const cupLayout  = useMemo(() => layoutCups(podParams, POD_RADIUS, cupCount, cupRadius, !planterManual),
+  const cupLayout  = useMemo(() => layoutCups(podParams, POD_HALF, cupCount, cupRadius, !planterManual),
     [podParams, cupCount, cupRadius, planterManual])
 
   // Outer hull (no cups): the waterline is solved on it, with the cups'
   // contents counted as part of the floating mass.
-  const hullGeometry = useMemo(() => buildGeometry(podParams, POD_RADIUS, [], segments), [podParams, segments])
+  const hullGeometry = useMemo(() => buildGeometry(podParams, POD_HALF, [], segments), [podParams, segments])
   const hull         = useMemo(() => prepareHull(hullGeometry), [hullGeometry])
 
   // Cups and waterline depend on each other (cup depth follows the waterline;
@@ -118,7 +118,7 @@ export default function App() {
       c => floatingMass({ hullVolume: hull.volume, materialVolume: hull.volume - voidScale * cupVoidEstimate(c),
                           cupCount: c.length, growthForm, dryDensity: mycelium.density, saturation }).total,
       5).cups
-    const carve = (c) => c.length ? buildGeometry(podParams, POD_RADIUS, c, segments) : hullGeometry
+    const carve = (c) => c.length ? buildGeometry(podParams, POD_HALF, c, segments) : hullGeometry
     let c = settle(1), g = carve(c)
     const estimate = cupVoidEstimate(c)
     if (!planterManual && estimate > 0) {
@@ -148,8 +148,8 @@ export default function App() {
                                  : affinityFor(indicator).rootOffset
 
   const togglePlanterManual = () => {
-    if (!planterManual) setManualCups({ count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(2),
-                                        depth: +cupDepth.toFixed(2) })
+    if (!planterManual) setManualCups({ count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(3),
+                                        depth: +cupDepth.toFixed(3) })
     setPlanterManual(m => !m)
   }
 
@@ -295,7 +295,7 @@ export default function App() {
                 ⚠ Free-floating aquatic — needs open water; not suited to planter cups
               </div>
             )}
-            <DataRow label="Cup depth" value={`${cupDepth.toFixed(2)} m${cupClamped ? " · clamped" : ""}`}
+            <DataRow label="Cup depth" value={`${(cupDepth * 100).toFixed(1)} cm${cupClamped ? " · clamped" : ""}`}
               warning={cupClamped}/>
           </div>
         )}
@@ -324,7 +324,7 @@ export default function App() {
           </div>
           {selectedPlant && (
             <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
-              {selectedPlant.indicator} → roots {formatRootZone(rootOffset)} waterline
+              {selectedPlant.indicator} → roots {formatRootZone(rootOffset, " waterline")}
             </div>
           )}
         </div>
@@ -333,7 +333,7 @@ export default function App() {
           site conditions · biotic candidates · material properties → form
         </div>
 
-        <Canvas camera={{position:[0,1.5,5],fov:45}} style={{background:"var(--bg)"}}>
+        <Canvas camera={{position:[0, 1.5 * SCENE_SCALE, 5 * SCENE_SCALE], fov:45, near: 0.01}} style={{background:"var(--bg)"}}>
           <ambientLight intensity={0.9}/>
           <directionalLight position={[5,8,5]} intensity={1.0}/>
           <pointLight position={[-3,2,-3]} intensity={0.3} color="#7BBAD4"/>
@@ -347,7 +347,7 @@ export default function App() {
           <group rotation={[-Math.PI / 2, 0, 0]}>
             {showPlants && <Plants plant={selectedPlant} form={growthForm} cups={cups}/>}
           </group>
-          <OrbitControls enablePan={false} minDistance={2} maxDistance={10}/>
+          <OrbitControls enablePan={false} minDistance={2 * SCENE_SCALE} maxDistance={10 * SCENE_SCALE}/>
         </Canvas>
       </div>
 
@@ -360,22 +360,22 @@ export default function App() {
         <div className="metrics-grid">
           <div className="metric-card">
             <div className="metric-label">Surface area</div>
-            <div className="metric-value">{surfArea.toFixed(2)}</div>
+            <div className="metric-value">{surfArea.toFixed(3)}</div>
             <div className="metric-unit">m²</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">Volume</div>
-            <div className="metric-value">{volume.toFixed(2)}</div>
-            <div className="metric-unit">m³</div>
+            <div className="metric-value">{(volume * 1000).toFixed(2)}</div>
+            <div className="metric-unit">L</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">SA:V ratio</div>
-            <div className="metric-value">{(surfArea / volume).toFixed(2)}</div>
+            <div className="metric-value">{(surfArea / volume).toFixed(1)}</div>
             <div className="metric-unit">m⁻¹</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">Total mass</div>
-            <div className="metric-value">{Math.round(mass.total)}</div>
+            <div className="metric-value">{mass.total.toFixed(2)}</div>
             <div className="metric-unit">kg</div>
           </div>
         </div>
@@ -400,13 +400,13 @@ export default function App() {
           </div>
           {/* mycelium · growing medium · plants */}
           <DataRow label="Mass split"
-            value={`${Math.round(mass.mycelium)} · ${Math.round(mass.medium)} · ${Math.round(mass.plants)}`} unit="kg"/>
+            value={`${mass.mycelium.toFixed(2)} · ${mass.medium.toFixed(2)} · ${mass.plants.toFixed(2)}`} unit="kg"/>
           <div className="morph-desc">mycelium · wet medium · plants</div>
           <DataRow label="Water density" value={buoyancy.waterDensity} unit="kg/m³"/>
           <DataRow label="Submerged"     value={`${buoyancy.percentSubmerged}% (dry ${dryPct} · sat. ${satPct})`}
             highlight={buoyancy.percentSubmerged<25} warning={buoyancy.percentSubmerged>50}/>
           <DataRow label="Draft depth"
-            value={Math.round(buoyancy.draftDepth*100)/100} unit="m"/>
+            value={(buoyancy.draftDepth * 100).toFixed(1)} unit="cm"/>
           <DataRow label="Floats" value={buoyancy.floats?"yes":"sinks"}
             highlight={buoyancy.floats} warning={!buoyancy.floats}/>
 
@@ -468,16 +468,17 @@ export default function App() {
             disabled={!planterManual}
             desc={planterManual ? "Planter cups around the pod" : "Auto · follows Symmetry (m)"}
             onChange={v => setManualCups(c => ({...c, count: v}))}/>
-          <MorphSlider label="Cup radius" unit="m" min={0.04} max={0.3} step={0.01}
-            value={+(cups[0]?.radius ?? cupRadius).toFixed(2)}
+          <MorphSlider label="Cup radius" unit="cm" min={1} max={10} step={0.1}
+            value={+((cups[0]?.radius ?? cupRadius) * 100).toFixed(1)}
             disabled={!planterManual}
             desc={planterManual ? "Plug / root-ball size" : `Auto · ${growthForm} size`}
-            onChange={v => setManualCups(c => ({...c, radius: v}))}/>
-          <MorphSlider label="Cup depth" unit="m" min={0} max={1.5} step={0.01}
-            value={+cupDepth.toFixed(2)}
+            onChange={v => setManualCups(c => ({...c, radius: v / 100}))}/>
+          <MorphSlider label="Cup depth" unit="cm" min={0} step={0.5}
+            max={Math.round(POD_SIZE.height * morphParams.stretchY * 100)}
+            value={+(cupDepth * 100).toFixed(1)}
             disabled={!planterManual}
             desc={planterManual ? "Depth below the cup rim" : `Auto · ${indicator} water affinity`}
-            onChange={v => setManualCups(c => ({...c, depth: v}))}/>
+            onChange={v => setManualCups(c => ({...c, depth: v / 100}))}/>
           {autoFlat && (
             <div className="planter-note">
               Top too steep for clean cups ({Math.round(autoFlat.slopeDeg)}°)
@@ -495,12 +496,12 @@ export default function App() {
             <span className="density-value">3D file</span>
           </button>
           <button className="density-btn" style={{marginBottom:4}}
-            onClick={() => exportSVGNet(podParams, POD_RADIUS, "biopod_net.svg")}>
+            onClick={() => exportSVGNet(podParams, POD_HALF, "biopod_net.svg")}>
             <span>SVG net</span>
             <span className="density-value">laser cut</span>
           </button>
           <button className="density-btn"
-            onClick={() => exportGCode(podParams, POD_RADIUS, "biopod.gcode")}>
+            onClick={() => exportGCode(podParams, POD_HALF, "biopod.gcode")}>
             <span>G-code</span>
             <span className="density-value">CNC / print</span>
           </button>

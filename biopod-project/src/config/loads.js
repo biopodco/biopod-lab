@@ -9,14 +9,15 @@ export const LOAD_CONFIG = {
   // dry bulk density of ~100–150 kg/m³ and hold ~85–90 % water by volume.
   growingMediumDensity: 1050,   // kg/m³, saturated
 
-  // Fresh mass of one plant cluster (shoots + roots) per cup, kg.
+  // Fresh mass of one plant plug (shoots + roots) per cup, kg — sized for the
+  // 4–8 cm cups of the standard module.
   plantMassKg: {
-    graminoid: 1.2,
-    forb:      0.8,
-    shrub:     4.0,
-    vine:      0.6,
-    aquatic:   0.05,
-    default:   0.8,
+    graminoid: 0.15,
+    forb:      0.10,
+    shrub:     0.30,
+    vine:      0.08,
+    aquatic:   0.01,
+    default:   0.10,
   },
 
   // Water held per kg of dry mycelium at 100 % saturation (0.3 = 30 % of dry

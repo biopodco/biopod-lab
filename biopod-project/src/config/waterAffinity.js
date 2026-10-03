@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
 //  WATER AFFINITY → ROOT ZONE · tuning knobs
-//  Units: metres, in the same frame as the 3D scene (pod radius 0.9 m).
+//  Units: metres, in the same frame as the 3D scene (default pod 0.43 × 0.43 × 0.20 m).
 // ═══════════════════════════════════════════════════════════════
 //
 // The pod's float height is set by physics alone (density / salinity →
@@ -12,19 +12,22 @@
 //
 // Because rootOffset is ordered OBL < FACW < FAC, OBL always gets the deepest
 // cups and FAC the shallowest, whatever the pod shape or density.
+// Offsets are sized for the standard 0.20 m module, which floats with roughly
+// 8–9 cm of freeboard at the cups: OBL 1 cm under water, FACW at the surface,
+// FAC 3 cm above it.
 export const AFFINITY_CONFIG = {
   indicators: {
     // Obligate wetland (>99% of occurrences in wetlands). Tolerates permanent
     // inundation, so the root crown sits just under the water surface.
-    OBL:  { rootOffset: -0.05, label: "Obligate wetland",
+    OBL:  { rootOffset: -0.010, label: "Obligate wetland",
             note: "roots at / just below waterline · deepest cups" },
     // Facultative wetland (67–99%). Wants saturated soil but not a drowned
     // crown: the crown sits a few cm above water and wicks moisture down.
-    FACW: { rootOffset:  0.03, label: "Facultative wetland",
+    FACW: { rootOffset:  0.005, label: "Facultative wetland",
             note: "roots at the neutral waterline · medium cups" },
     // Facultative (34–66%). Prefers moist but aerated soil; the crown rides
     // well above water and roots grow down to reach it.
-    FAC:  { rootOffset:  0.25, label: "Facultative",
+    FAC:  { rootOffset:  0.030, label: "Facultative",
             note: "roots ride above the water · shallowest cups" },
   },
 
@@ -32,20 +35,20 @@ export const AFFINITY_CONFIG = {
   fallbackIndicator: "FACW",
 
   cupDepth: {
-    min:            0.06,  // m — always cut at least a shallow seat for the plug
+    min:            0.02,  // m — always cut at least a shallow seat for the plug
     maxFracOfPod:   0.80,  // never deeper than this fraction of pod height
-    floorClearance: 0.08,  // m — material kept between cup floor and pod underside
+    floorClearance: 0.015, // m — material kept between cup floor and pod underside
   },
 
   // Auto cup radius (m) by growth form, sized to the plug / root ball each
   // form needs. Each species is varied ±radiusJitter (seeded by its name).
   cupRadius: {
-    graminoid: 0.11,  // tight clump of blades
-    forb:      0.13,  // rosette needs a little more room
-    shrub:     0.17,  // woody root ball
-    vine:      0.09,  // single crown, stems trail out
-    aquatic:   0.10,  // free-floating: just an open water pocket
-    default:   0.11,
+    graminoid: 0.026, // tight clump of blades     (~5 cm plug)
+    forb:      0.031, // rosette needs a little more room
+    shrub:     0.040, // woody root ball           (~8 cm plug)
+    vine:      0.022, // single crown, stems trail out
+    aquatic:   0.024, // free-floating: just an open water pocket
+    default:   0.026,
   },
   radiusJitter:      0.15,  // ±15 %
   maxRadiusOfChord:  0.45,  // auto radius ≤ this × spacing between neighbouring cups
@@ -60,7 +63,7 @@ export const AFFINITY_CONFIG = {
   // is applied automatically, just low enough to reach past each cup's rim,
   // but never more than maxFlatTop (same 0–1 scale as the Flat top slider).
   // wallMargin (m): material kept between a cup's rim and the plateau edge.
-  autoFlatTop: { enabled: true, maxSlope: 0.35, maxFlatTop: 0.5, wallMargin: 0.03 },
+  autoFlatTop: { enabled: true, maxSlope: 0.35, maxFlatTop: 0.5, wallMargin: 0.008 },
 }
 
 export function affinityFor(indicator) {

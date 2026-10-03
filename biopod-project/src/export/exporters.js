@@ -16,10 +16,10 @@ export function exportOBJ(geometry, filename) {
   download(obj, filename, "text/plain")
 }
 
-export function exportSVGNet(params, radius, filename) {
+export function exportSVGNet(params, half, filename) {
   // Unfold icosahedron-style net — generate cross-shaped flat layout
   // Each face projected as equilateral triangle in a net pattern
-  const size = radius * Math.max(params.stretchX, params.stretchY) * 120
+  const size = Math.max(half.xy * params.stretchX, half.z * params.stretchY) * 120
   const h = size * Math.sqrt(3) / 2
   // Simple cross net — 4 faces vertical + 3 on sides
   const faces = [
@@ -38,14 +38,14 @@ export function exportSVGNet(params, radius, filename) {
   })
   // Add fold lines and labels
   svg += `<text x="${size/2}" y="${-h*1.5}" text-anchor="middle" font-size="12" fill="#6B8B2A">Biopod net · fold along dashed lines</text>\n`
-  svg += `<text x="${size/2}" y="${h*2.8}" text-anchor="middle" font-size="10" fill="#888">scale 1:${Math.round(1/radius*10)/10} · laser cut</text>\n`
+  svg += `<text x="${size/2}" y="${h*2.8}" text-anchor="middle" font-size="10" fill="#888">scale 1:${Math.round(1/half.xy*10)/10} · laser cut</text>\n`
   svg += `</g></svg>`
   download(svg, filename, "image/svg+xml")
 }
 
-export function exportGCode(params, radius, filename) {
-  const r = radius * params.stretchX * 100 // mm
-  const h = radius * params.stretchY * 100
+export function exportGCode(params, half, filename) {
+  const r = half.xy * params.stretchX * 100 // mm (stub: see follow-ups)
+  const h = half.z * params.stretchY * 100
   let gc = `; Biopod G-code stub\n`
   gc += `; Superformula m=${params.m} n1=${params.n1} n2=${params.n2} n3=${params.n3}\n`
   gc += `; Radius: ${r.toFixed(1)}mm Height: ${h.toFixed(1)}mm\n`

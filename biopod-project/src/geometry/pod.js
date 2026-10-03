@@ -1,6 +1,9 @@
 import * as THREE from "three"
 
-export const POD_RADIUS = 0.9
+// Default pod = our standard module, about 17 × 17 × 8 in. Change it here.
+// Stretch X / Y = 1 is this size; the sliders multiply plan width / height.
+export const POD_SIZE = { width: 0.43, height: 0.20 }      // m: plan extent (x and y), total height
+export const POD_HALF = { xy: POD_SIZE.width / 2, z: POD_SIZE.height / 2 }
 
 // ── Superformula ──────────────────────────────────────────────
 export function superformula(theta, phi, m, n1, n2, n3) {
@@ -23,14 +26,14 @@ export const POD_SEGMENTS       = 128
 export const POD_SEGMENTS_DRAFT = 48
 
 // Point on the pod hull (z up), with stretch and flat caps applied.
-export function hullPoint(params, radius, theta, phi) {
+export function hullPoint(params, half, theta, phi) {
   const { m, n1, n2, n3, stretchX, stretchY, flatTop, flatBottom } = params
   const v = superformula(theta, phi, m, n1, n2, n3)
   // Flat cap logic — flatten top/bottom by clamping height
-  let z = v.z * radius * stretchY
-  if (flatTop > 0 && v.z > 0)    z = Math.min(z, radius * stretchY * (1 - flatTop * 0.8))
-  if (flatBottom > 0 && v.z < 0) z = Math.max(z, -radius * stretchY * (1 - flatBottom * 0.8))
-  return [v.x * radius * stretchX, v.y * radius * stretchX, z]
+  let z = v.z * half.z * stretchY
+  if (flatTop > 0 && v.z > 0)    z = Math.min(z, half.z * stretchY * (1 - flatTop * 0.8))
+  if (flatBottom > 0 && v.z < 0) z = Math.max(z, -half.z * stretchY * (1 - flatBottom * 0.8))
+  return [v.x * half.xy * stretchX, v.y * half.xy * stretchX, z]
 }
 
 // cups: [{ x, y, radius, floor, rim, clearance }] in pod-local coordinates.
@@ -38,13 +41,13 @@ export function hullPoint(params, radius, theta, phi) {
 // surface across a soft rim. The floor never comes closer than `clearance`
 // to the pod's underside: r2(φ) is symmetric, so the underside directly below
 // a top vertex is the vertex in the mirrored row of the grid.
-export function buildGeometry(params, radius, cups = [], seg = POD_SEGMENTS) {
+export function buildGeometry(params, half, cups = [], seg = POD_SEGMENTS) {
   const positions = [], indices = []
   for (let i = 0; i <= seg; i++) {
     const phi = -Math.PI / 2 + (Math.PI * i) / seg
     for (let j = 0; j <= seg; j++) {
       const theta = -Math.PI + (2 * Math.PI * j) / seg
-      positions.push(...hullPoint(params, radius, theta, phi))
+      positions.push(...hullPoint(params, half, theta, phi))
     }
   }
   if (cups.length) carveCups(positions, seg, cups)
