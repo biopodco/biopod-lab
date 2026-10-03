@@ -10,6 +10,7 @@ import { PodScene } from "./PodScene"
 import { useAdmin } from "./admin/useAdmin"
 import { LoginCard, AdminBar, SessionsPanel } from "./admin/AdminPanel"
 import { deleteEntry } from "./admin/adminData"
+import { useKioskScroll } from "./useKioskScroll"
 import "../App.css"
 import "./gallery.css"
 
@@ -154,6 +155,7 @@ export default function GalleryPage() {
   const [active, setActive] = useState(null)
   const [open, setOpen] = useState(null)
   const scroller = useRef()
+  useKioskScroll(scroller, kiosk && !open)
 
   return (
     <div className={`gallery-page ${kiosk ? "kiosk" : ""}`} ref={scroller}>
@@ -183,6 +185,7 @@ export default function GalleryPage() {
               dpr={[1, 2]}>
         <View.Port/>
       </Canvas>
+      {kiosk && <div className="kiosk-status"><StatusDot/></div>}
       {open && <DetailCard entry={open} onClose={() => setOpen(null)}/>}
     </div>
   )

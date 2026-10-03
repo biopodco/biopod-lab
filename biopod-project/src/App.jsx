@@ -7,7 +7,7 @@ import { affinityFor } from "./config/waterAffinity"
 import { UNSUITED_FOR_CUPS } from "./plants/growthForms"
 import { computePod, DEFAULT_DESIGN } from "./pod/computePod"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
-import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE } from "./components/Scene"
+import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE, FrameForAspect } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
 import { useAccordion } from "./components/accordion"
 import { StatusDot } from "./lab/StatusDot"
@@ -376,6 +376,7 @@ export default function App({ visit = 1, onNextVisitor }) {
           <group rotation={[-Math.PI / 2, 0, 0]}>
             {showPlants && <Plants plant={selectedPlant} form={growthForm} cups={cups}/>}
           </group>
+          <FrameForAspect/>
           <OrbitControls enablePan={false} minDistance={2 * SCENE_SCALE} maxDistance={10 * SCENE_SCALE}
             onStart={onCameraStart} onEnd={onCameraEnd}/>
         </Canvas>

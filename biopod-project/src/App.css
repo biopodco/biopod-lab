@@ -52,6 +52,7 @@ body {
 .app {
   display: flex;
   height: 100vh;
+  height: 100dvh;           /* iPad Safari: excludes the toolbar */
   width: 100vw;
   overflow: hidden;
   align-items: stretch;
@@ -60,6 +61,7 @@ body {
 /* ── Panels — shared ── */
 .panel, .panel-right {
   height: 100vh;
+  height: 100dvh;
   background: var(--bg-panel);
   display: flex;
   flex-direction: column;
@@ -567,4 +569,20 @@ body {
   letter-spacing: 0.5px;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* ── Screens & touch ── */
+body { touch-action: manipulation; }          /* no double-tap zoom on iPad */
+
+/* Large monitors (1920×1080 fullscreen): slightly larger side panels */
+@media (min-width: 1800px) {
+  .panel, .panel-right { zoom: 1.15; }
+}
+
+/* Narrow canvas (iPad portrait): stack the bottom overlays */
+@media (max-width: 1000px) {
+  .overlay-caption { display: none; }
+  .research-notice { white-space: normal; left: auto; right: 16px; transform: none;
+                     width: calc(100% - 150px); text-align: right; bottom: 12px; }
+  .share-bar { bottom: 52px; }
 }

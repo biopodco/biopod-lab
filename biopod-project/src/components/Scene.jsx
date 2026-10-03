@@ -1,5 +1,5 @@
 import { useRef, useMemo, useEffect, useLayoutEffect } from "react"
-import { useFrame } from "@react-three/fiber"
+import { useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
 import { PLANT_CONFIG, buildPlantCluster, plantMaterial, swayUniforms } from "../plants/buildPlants"
 import { POD_SIZE } from "../geometry/pod"
@@ -89,4 +89,20 @@ export function Plants({ plant, form, cups }) {
 
   if (!count) return null
   return <instancedMesh key={count} ref={meshRef} args={[geometry, plantMaterial, count]} frustumCulled={false}/>
+}
+
+// Keep the pod in frame on narrow (portrait) canvases: the default camera is
+// framed for a landscape view, so pull it back when the canvas is taller
+// than it is wide. Runs only when the canvas aspect changes.
+export function FrameForAspect({ minAspect = 1.25 }) {
+  const camera = useThree(s => s.camera)
+  const aspect = useThree(s => s.size.width / s.size.height)
+  const base = useRef(null)
+  useEffect(() => {
+    if (!base.current) base.current = camera.position.length()
+    const want = base.current * Math.max(1, minAspect / aspect)
+    camera.position.setLength(want)
+    camera.updateProjectionMatrix()
+  }, [aspect, camera, minAspect])
+  return null
 }
