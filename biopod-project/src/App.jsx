@@ -11,6 +11,9 @@ import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
 import { useAccordion } from "./components/accordion"
 import { StatusDot } from "./lab/StatusDot"
+import { ShareDialog } from "./lab/ShareDialog"
+import { galleryRow, shareDesign, useShareCooldown } from "./lab/share"
+import { sessionFor } from "./lab/session"
 import "./App.css"
 
 const PLANT_LIST_LIMIT = 60
@@ -32,7 +35,7 @@ function formatRootZone(offset, suffix = "") {
 }
 
 // ── Main App ──────────────────────────────────────────────────
-export default function App() {
+export default function App({ visit = 1, onNextVisitor }) {
   const [biopodData, setBiopodData]     = useState(null)
   const [plants, setPlants]             = useState(null) // NWPL data
   const [loading, setLoading]           = useState(true)
@@ -53,6 +56,10 @@ export default function App() {
   // While a morphology slider is being dragged the pod is meshed at a lower
   // resolution so dragging stays smooth; full resolution returns on release.
   const [dragging, setDragging]         = useState(false)
+  // Research session for this visit (anonymous) and the share flow.
+  const [session]                       = useState(() => sessionFor(visit))
+  const [shareStage, setShareStage]     = useState(null)
+  const [cooldown, refreshCooldown]     = useShareCooldown()
   // Default open sections, listed oldest-first: the overflow guard closes from the front.
   const [leftAcc, setLeftPanel]   = useAccordion(["plant", "biotic"])
   const [rightAcc, setRightPanel] = useAccordion(["planter", "superformula"])
@@ -93,6 +100,14 @@ export default function App() {
   const { mycelium, indicator, growthForm, autoRadius, cupCount, cupRadius, placement, autoFlat,
           podParams, cups, geometry, volume, surfArea, mass, buoyancy, dryPct, satPct,
           cupDepth, cupClamped, rootOffset } = pod
+
+  const confirmShare = async () => {
+    setShareStage("sending")
+    const number = await shareDesign(galleryRow(session, design, pod))
+    refreshCooldown()
+    setShareStage(number != null ? { number } : { queued: true })
+    setTimeout(() => onNextVisitor?.(), 5000)
+  }
 
   const togglePlanterManual = () => {
     if (!planterManual) setManualCups({ count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(3),
@@ -279,6 +294,14 @@ export default function App() {
         <div className="canvas-overlay" style={{ bottom: 16, left: 16 }}>
           <StatusDot/>
         </div>
+
+        <div className="share-bar">
+          <button className="share-btn" disabled={cooldown > 0 || !!shareStage}
+            onClick={() => setShareStage("confirm")}>
+            {cooldown > 0 ? `Share again in ${cooldown} s` : "Share"}
+          </button>
+        </div>
+        <ShareDialog stage={shareStage} onConfirm={confirmShare} onCancel={() => setShareStage(null)}/>
 
         <div className="canvas-overlay overlay-caption">
           site conditions · biotic candidates · material properties → form

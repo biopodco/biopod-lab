@@ -49,8 +49,9 @@ function save() {
 export function enqueue(table, row) {
   const item = { id: row.id, table, row, queuedAt: Date.now() }
   items.push(item)
-  save(); emit()
-  flush()
+  save()
+  // Notify after the current render/task (enqueue may be called while React renders).
+  queueMicrotask(() => { emit(); flush() })
   return item.id
 }
 
