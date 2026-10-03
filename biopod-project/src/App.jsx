@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo} from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
 import { POD_SIZE, POD_HALF, POD_SEGMENTS, POD_SEGMENTS_DRAFT } from "./geometry/pod"
@@ -14,6 +14,7 @@ import { StatusDot } from "./lab/StatusDot"
 import { ShareDialog } from "./lab/ShareDialog"
 import { galleryRow, shareDesign, useShareCooldown } from "./lab/share"
 import { sessionFor } from "./lab/session"
+import { createRecorder } from "./lab/telemetry"
 import "./App.css"
 
 const PLANT_LIST_LIMIT = 60
@@ -61,10 +62,40 @@ export default function App({ visit = 1, onNextVisitor }) {
   const [shareStage, setShareStage]     = useState(null)
   const [cooldown, refreshCooldown]     = useShareCooldown()
   // Default open sections, listed oldest-first: the overflow guard closes from the front.
-  const [leftAcc, setLeftPanel]   = useAccordion(["plant", "biotic"])
-  const [rightAcc, setRightPanel] = useAccordion(["planter", "superformula"])
+  const recorderRef = useRef(null)
+  const accEvent = (panel) => (id, open, auto) => recorderRef.current?.record("accordion", { panel, id, open, auto })
+  const [leftAcc, setLeftPanel]   = useAccordion(["plant", "biotic"], accEvent("left"))
+  const [rightAcc, setRightPanel] = useAccordion(["planter", "superformula"], accEvent("right"))
 
-  const setParam = (k, v) => setMorphParams(p => ({...p, [k]: v}))
+  // Anonymous interaction recording for this session (see lab/telemetry.js).
+  const rec = (fn) => { if (recorderRef.current) fn(recorderRef.current) }
+  useEffect(() => {
+    const r = createRecorder(session, { onIdle: () => { r.end("idle"); onNextVisitor?.() } })
+    recorderRef.current = r
+    return () => { r.stop(); r.flush() }
+  }, [session, onNextVisitor])
+
+  // Every design change goes through these so it can be replayed step by step.
+  const setParam = (k, v) => { rec(r => r.param(`morph.${k}`, morphParams[k], v)); setMorphParams(p => ({...p, [k]: v})) }
+  const changeSalinity = (v)   => { rec(r => r.param("salinity", salinity, v)); setSalinity(v) }
+  const changeMycelium = (i)   => { rec(r => r.param("myceliumIdx", myceliumIdx, i)); setMyceliumIdx(i) }
+  const changeSaturation = (v) => { rec(r => r.param("saturation", saturation, v)); setSaturation(v) }
+  const changeManualCup = (k, v) => { rec(r => r.param(`planter.${k}`, manualCups[k], v)); setManualCups(c => ({...c, [k]: v})) }
+  const changeView = (control, from, to, set) => { rec(r => r.param(control, from, to, "view")); set(to) }
+  const plantRef = (p) => p && { scientific_name: p.scientific_name, common_name: p.common_name, indicator: p.indicator }
+  const selectPlant = (p) => {
+    if (p?.scientific_name === selectedPlant?.scientific_name) return
+    rec(r => r.record("plant", { from: selectedPlant?.scientific_name ?? null, to: plantRef(p) }))
+    setSelectedPlant(p)
+  }
+  const cameraStart = useRef(null)
+  const onCameraStart = (e) => { cameraStart.current = e?.target?.getDistance?.() }
+  const onCameraEnd = (e) => {
+    const c = e?.target; if (!c) return
+    const distance = c.getDistance(), zoom = Math.abs(distance - (cameraStart.current ?? distance)) > distance * 0.01
+    rec(r => r.record("camera", { action: zoom ? "zoom" : "rotate", azimuth: +c.getAzimuthalAngle().toFixed(3),
+                                  polar: +c.getPolarAngle().toFixed(3), distance: +distance.toFixed(3) }))
+  }
 
   useEffect(() => {
     if (!dragging) return
@@ -83,8 +114,12 @@ export default function App({ visit = 1, onNextVisitor }) {
     ]).then(([master, nwpl]) => {
       setBiopodData(master)
       setPlants(nwpl)
-      setSelectedPlant(nwpl?.OBL?.[0] ?? null)
+      const first = nwpl?.OBL?.[0] ?? null
+      setSelectedPlant(first)
       setLoading(false)
+      // Replay starts from this snapshot (all state is at its defaults here).
+      recorderRef.current?.record("init", { design: { ...DEFAULT_DESIGN, plant: first &&
+        { scientific_name: first.scientific_name, common_name: first.common_name, indicator: first.indicator } } })
     })
   }, [])
 
@@ -105,13 +140,19 @@ export default function App({ visit = 1, onNextVisitor }) {
     setShareStage("sending")
     const number = await shareDesign(galleryRow(session, design, pod))
     refreshCooldown()
+    rec(r => { r.record("share", { gallery_number: number }); r.end("shared") })
     setShareStage(number != null ? { number } : { queued: true })
     setTimeout(() => onNextVisitor?.(), 5000)
   }
 
   const togglePlanterManual = () => {
-    if (!planterManual) setManualCups({ count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(3),
-                                        depth: +cupDepth.toFixed(3) })
+    if (!planterManual) {
+      // manual starts from the current automatic values
+      const seeded = { count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(3), depth: +cupDepth.toFixed(3) }
+      rec(r => { for (const k of ["count", "radius", "depth"]) r.param(`planter.${k}`, manualCups[k], seeded[k]) })
+      setManualCups(seeded)
+    }
+    rec(r => r.param("planter.manual", planterManual, !planterManual))
     setPlanterManual(m => !m)
   }
 
@@ -121,13 +162,21 @@ export default function App({ visit = 1, onNextVisitor }) {
   const filteredPlants = useMemo(() => filterPlants(plants, filterIndicator, search),
     [plants, filterIndicator, search])
 
+  // Species searches (recorded once typing pauses)
+  useEffect(() => {
+    if (!search.trim()) return
+    const t = setTimeout(() => rec(r => r.record("search", { query: search.trim(), results: filteredPlants.length })), 800)
+    return () => clearTimeout(t)
+  }, [search])  // eslint-disable-line react-hooks/exhaustive-deps
+
   // Switching category keeps the card and 3D view consistent: if the selected
   // plant isn't in the new category, select the first species in the new list.
   const chooseIndicator = (ind) => {
+    rec(r => r.record("category", { from: filterIndicator, to: ind }))
     setFilter(ind)
     if (selectedPlant?.indicator === ind) return
     const list = filterPlants(plants, ind, search)
-    setSelectedPlant(list[0] ?? plants?.[ind]?.[0] ?? null)
+    selectPlant(list[0] ?? plants?.[ind]?.[0] ?? null)
   }
 
   const waterQuality = biopodData?.water_quality?.parameters || {}
@@ -138,7 +187,7 @@ export default function App({ visit = 1, onNextVisitor }) {
     <div className="app">
 
       {/* ═══ LEFT — Site Conditions + Biotic Candidates ═══ */}
-      <div className="panel" ref={setLeftPanel} onPointerDown={startDrag}>
+      <div className="panel" ref={setLeftPanel} onPointerDown={startDrag} data-track="panel:left">
 
         <div className="panel-header">
           <h1>Biopod</h1>
@@ -146,17 +195,20 @@ export default function App({ visit = 1, onNextVisitor }) {
         </div>
 
         <div className="toggle-row">
-          <button className={`toggle-btn ${!wireframe ? "active":""}`} onClick={() => setWireframe(false)}>filled</button>
-          <button className={`toggle-btn ${wireframe ? "active":""}`}  onClick={() => setWireframe(true)}>net</button>
+          <button className={`toggle-btn ${!wireframe ? "active":""}`} data-track="button:filled"
+            onClick={() => changeView("view.wireframe", wireframe, false, setWireframe)}>filled</button>
+          <button className={`toggle-btn ${wireframe ? "active":""}`}  data-track="button:net"
+            onClick={() => changeView("view.wireframe", wireframe, true, setWireframe)}>net</button>
           <button className={`toggle-btn ${showPlants ? "active":""}`} aria-pressed={showPlants}
-            title="Show plants" onClick={() => setShowPlants(v => !v)}>plants</button>
+            title="Show plants" data-track="button:plants"
+            onClick={() => changeView("view.plants", showPlants, !showPlants, setShowPlants)}>plants</button>
         </div>
 
         {/* SITE CONDITIONS */}
         <Accordion id="site" title="01 · Site conditions" acc={leftAcc}>
-          <div className="slider-wrapper">
+          <div className="slider-wrapper" data-track="control:salinity">
             <input type="range" min="0" max="40" step="0.5" value={salinity}
-              onChange={e => setSalinity(Number(e.target.value))}/>
+              onChange={e => changeSalinity(Number(e.target.value))}/>
             <div className="slider-labels">
               <span>0 fresh</span>
               <span className="current">{salinity} ppt</span>
@@ -187,7 +239,7 @@ export default function App({ visit = 1, onNextVisitor }) {
             {["OBL","FACW","FAC"].map(ind => (
               <button key={ind}
                 className={`toggle-btn ${filterIndicator===ind?"active":""}`}
-                onClick={() => chooseIndicator(ind)}
+                onClick={() => chooseIndicator(ind)} data-track={`button:${ind}`}
                 style={{fontSize:8}}
               >{ind}</button>
             ))}
@@ -203,7 +255,7 @@ export default function App({ visit = 1, onNextVisitor }) {
             type="text"
             placeholder={`Search ${plants?.[filterIndicator]?.length||0} species...`}
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)} data-track="control:search"
             style={{
               width:"100%", padding:"4px 8px", fontSize:10,
               border:"1px solid var(--border)", borderRadius:"var(--radius-sm)",
@@ -219,7 +271,7 @@ export default function App({ visit = 1, onNextVisitor }) {
           }}>
             {filteredPlants.map(p => (
               <button key={p.scientific_name}
-                onClick={() => setSelectedPlant(p)}
+                onClick={() => selectPlant(p)} data-track="plant-list"
                 style={{
                   background: selectedPlant?.scientific_name===p.scientific_name
                     ? "var(--dark-marsh)" : "transparent",
@@ -266,7 +318,7 @@ export default function App({ visit = 1, onNextVisitor }) {
       </div>
 
       {/* ═══ CENTRE CANVAS ═══ */}
-      <div className="canvas-wrapper">
+      <div className="canvas-wrapper" data-track="canvas">
         <div className={`canvas-overlay overlay-zone zone-badge ${zone}`}>{zone} zone</div>
 
         <div className="canvas-overlay" style={{
@@ -296,10 +348,13 @@ export default function App({ visit = 1, onNextVisitor }) {
         </div>
 
         <div className="share-bar">
-          <button className="share-btn" disabled={cooldown > 0 || !!shareStage}
+          <button className="share-btn" data-track="button:share" disabled={cooldown > 0 || !!shareStage}
             onClick={() => setShareStage("confirm")}>
             {cooldown > 0 ? `Share again in ${cooldown} s` : "Share"}
           </button>
+        </div>
+        <div className="research-notice">
+          This page records anonymous interaction data for BIOPOD Co research.
         </div>
         <ShareDialog stage={shareStage} onConfirm={confirmShare} onCancel={() => setShareStage(null)}/>
 
@@ -321,12 +376,13 @@ export default function App({ visit = 1, onNextVisitor }) {
           <group rotation={[-Math.PI / 2, 0, 0]}>
             {showPlants && <Plants plant={selectedPlant} form={growthForm} cups={cups}/>}
           </group>
-          <OrbitControls enablePan={false} minDistance={2 * SCENE_SCALE} maxDistance={10 * SCENE_SCALE}/>
+          <OrbitControls enablePan={false} minDistance={2 * SCENE_SCALE} maxDistance={10 * SCENE_SCALE}
+            onStart={onCameraStart} onEnd={onCameraEnd}/>
         </Canvas>
       </div>
 
       {/* ═══ RIGHT — Material Properties + Morphology ═══ */}
-      <div className="panel-right" ref={setRightPanel} onPointerDown={startDrag}>
+      <div className="panel-right" ref={setRightPanel} onPointerDown={startDrag} data-track="panel:right">
 
         <div className="panel-right-header">Morphology</div>
 
@@ -360,17 +416,17 @@ export default function App({ visit = 1, onNextVisitor }) {
             {MYCELIUM.map((m, i) => (
               <button key={i}
                 className={`density-btn ${myceliumIdx===i?"active":""}`}
-                onClick={() => setMyceliumIdx(i)}>
+                onClick={() => changeMycelium(i)} data-track={`button:mycelium-${m.label}`}>
                 <span>{m.label}</span>
                 <span className="density-value">{m.density} kg/m³</span>
               </button>
             ))}
           </div>
-          <div className="slider-wrapper" style={{marginTop:4}}>
+          <div className="slider-wrapper" style={{marginTop:4}} data-track="control:saturation">
             <div className="slider-labels"><span>Mycelium saturation</span>
               <span className="current">{Math.round(saturation * 100)}%</span></div>
             <input type="range" min="0" max="1" step="0.05" value={saturation}
-              onChange={e => setSaturation(Number(e.target.value))}/>
+              onChange={e => changeSaturation(Number(e.target.value))}/>
           </div>
           {/* mycelium · growing medium · plants */}
           <DataRow label="Mass split"
@@ -434,25 +490,25 @@ export default function App({ visit = 1, onNextVisitor }) {
         <Accordion id="planter" title="Planter holes" acc={rightAcc}>
           <div className="toggle-row" style={{marginBottom:4}}>
             <button className={`toggle-btn ${!planterManual ? "active":""}`}
-              onClick={() => planterManual && togglePlanterManual()}>auto</button>
+              onClick={() => planterManual && togglePlanterManual()} data-track="button:planter-auto">auto</button>
             <button className={`toggle-btn ${planterManual ? "active":""}`}
-              onClick={() => !planterManual && togglePlanterManual()}>manual override</button>
+              onClick={() => !planterManual && togglePlanterManual()} data-track="button:planter-manual">manual override</button>
           </div>
           <MorphSlider label="Count" value={cupCount} min={0} max={12} step={1}
             disabled={!planterManual}
             desc={planterManual ? "Planter cups around the pod" : "Auto · follows Symmetry (m)"}
-            onChange={v => setManualCups(c => ({...c, count: v}))}/>
+            onChange={v => changeManualCup("count", v)}/>
           <MorphSlider label="Cup radius" unit="cm" min={1} max={10} step={0.1}
             value={+((cups[0]?.radius ?? cupRadius) * 100).toFixed(1)}
             disabled={!planterManual}
             desc={planterManual ? "Plug / root-ball size" : `Auto · ${growthForm} size`}
-            onChange={v => setManualCups(c => ({...c, radius: v / 100}))}/>
+            onChange={v => changeManualCup("radius", v / 100)}/>
           <MorphSlider label="Cup depth" unit="cm" min={0} step={0.5}
             max={Math.round(POD_SIZE.height * morphParams.stretchY * 100)}
             value={+(cupDepth * 100).toFixed(1)}
             disabled={!planterManual}
             desc={planterManual ? "Depth below the cup rim" : `Auto · ${indicator} water affinity`}
-            onChange={v => setManualCups(c => ({...c, depth: v / 100}))}/>
+            onChange={v => changeManualCup("depth", v / 100)}/>
           {placement.inward && (
             <div className="planter-note">Cups moved inward to the flatter crown so they cut cleanly</div>
           )}

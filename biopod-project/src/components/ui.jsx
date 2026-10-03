@@ -11,7 +11,7 @@ export function Section({ title, children }) {
 export function Accordion({ id, title, acc, children }) {
   const open = acc.isOpen(id)
   return (
-    <div className={`section accordion ${open ? "open" : ""}`}>
+    <div className={`section accordion ${open ? "open" : ""}`} data-track={`section:${id}`}>
       <button className="section-title accordion-header" aria-expanded={open}
         onClick={() => acc.toggle(id)}>
         <span>{title}</span>
@@ -34,7 +34,7 @@ export function DataRow({ label, value, highlight, warning, unit }) {
 
 export function MorphSlider({ label, value, min, max, step, desc, unit, disabled, onChange }) {
   return (
-    <div className={`morph-row ${disabled ? "disabled" : ""}`}>
+    <div className={`morph-row ${disabled ? "disabled" : ""}`} data-track={`control:${label}`}>
       <div className="morph-header">
         <span className="morph-label">{label}</span>
         <span className="morph-value">{value}{unit ? ` ${unit}` : ""}</span>

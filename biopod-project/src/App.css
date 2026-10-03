@@ -128,7 +128,7 @@ body {
 
 .overlay-zone    { top: 16px; right: 16px; }
 .overlay-caption {
-  bottom: 16px; right: 16px;
+  bottom: 30px; right: 16px;
   font-size: 8px;
   color: var(--text-muted);
   letter-spacing: 1px;
@@ -556,3 +556,15 @@ body {
 .share-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-label); margin-bottom: 8px; }
 .share-number { font-family: var(--font-serif); font-size: 26px; color: var(--dark-marsh); margin-bottom: 10px; }
 .share-sub { font-size: 10px; color: var(--text-muted); line-height: 1.5; }
+
+.research-notice {
+  position: absolute;
+  left: 50%; bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 10;
+  font-size: 8px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
