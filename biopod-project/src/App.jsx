@@ -10,6 +10,7 @@ import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
 import { useAccordion } from "./components/accordion"
+import { StatusDot } from "./lab/StatusDot"
 import "./App.css"
 
 const PLANT_LIST_LIMIT = 60
@@ -273,6 +274,10 @@ export default function App() {
               {selectedPlant.indicator} → roots {formatRootZone(rootOffset, " waterline")}
             </div>
           )}
+        </div>
+
+        <div className="canvas-overlay" style={{ bottom: 16, left: 16 }}>
+          <StatusDot/>
         </div>
 
         <div className="canvas-overlay overlay-caption">
