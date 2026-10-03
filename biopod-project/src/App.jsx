@@ -1,13 +1,11 @@
 import { useState, useEffect, useMemo} from "react"
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
-import { POD_SIZE, POD_HALF, POD_SEGMENTS, POD_SEGMENTS_DRAFT, DEFAULT, buildGeometry } from "./geometry/pod"
-import { prepareHull, meshVolume, meshSurfaceArea } from "./geometry/measure"
-import { MYCELIUM, floatState, settleFloat, floatingMass, myceliumDensity } from "./physics/buoyancy"
-import { LOAD_CONFIG } from "./config/loads"
-import { AFFINITY_CONFIG, affinityFor } from "./config/waterAffinity"
-import { autoCupRadius, planCupPlacement, layoutCups, resolveCups, cupVoidEstimate } from "./geometry/planters"
-import { growthFormFor, UNSUITED_FOR_CUPS } from "./plants/growthForms"
+import { POD_SIZE, POD_HALF, POD_SEGMENTS, POD_SEGMENTS_DRAFT } from "./geometry/pod"
+import { MYCELIUM, myceliumDensity } from "./physics/buoyancy"
+import { affinityFor } from "./config/waterAffinity"
+import { UNSUITED_FOR_CUPS } from "./plants/growthForms"
+import { computePod, DEFAULT_DESIGN } from "./pod/computePod"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
@@ -37,17 +35,20 @@ export default function App() {
   const [biopodData, setBiopodData]     = useState(null)
   const [plants, setPlants]             = useState(null) // NWPL data
   const [loading, setLoading]           = useState(true)
-  const [salinity, setSalinity]         = useState(7.5)
+  const [salinity, setSalinity]         = useState(DEFAULT_DESIGN.salinity)
   const [wireframe, setWireframe]       = useState(true)
   const [showPlants, setShowPlants]     = useState(true)
-  const [myceliumIdx, setMyceliumIdx]   = useState(0)
-  const [saturation, setSaturation]     = useState(LOAD_CONFIG.defaultSaturation) // mycelium water uptake 0–1
-  const [morphParams, setMorphParams]   = useState(DEFAULT)
+  const [myceliumIdx, setMyceliumIdx]   = useState(DEFAULT_DESIGN.myceliumIdx)
+  const [saturation, setSaturation]     = useState(DEFAULT_DESIGN.saturation) // mycelium water uptake 0–1
+  const [morphParams, setMorphParams]   = useState(DEFAULT_DESIGN.morph)
   const [filterIndicator, setFilter]    = useState("OBL") // OBL | FACW | FAC
   const [search, setSearch]             = useState("")
   const [selectedPlant, setSelectedPlant] = useState(null)
-  const [planterManual, setPlanterManual] = useState(false)
-  const [manualCups, setManualCups]     = useState({ count: 4, radius: 0.03, depth: 0.08 }) // m
+  const [planterManual, setPlanterManual] = useState(DEFAULT_DESIGN.planter.manual)
+  const [manualCups, setManualCups]     = useState(() => {               // m
+    const { count, radius, depth } = DEFAULT_DESIGN.planter
+    return { count, radius, depth }
+  })
   // While a morphology slider is being dragged the pod is meshed at a lower
   // resolution so dragging stays smooth; full resolution returns on release.
   const [dragging, setDragging]         = useState(false)
@@ -79,75 +80,18 @@ export default function App() {
     })
   }, [])
 
-  const mycelium = MYCELIUM[myceliumIdx]
-
-  // Water affinity sets the root zone (cup floor) relative to the physics waterline;
-  // it never moves the pod itself. See src/config/waterAffinity.js.
-  const indicator  = selectedPlant?.indicator ?? AFFINITY_CONFIG.fallbackIndicator
-  const growthForm = growthFormFor(selectedPlant)
-
-  // Planter cups: automatic (count = symmetry m, radius from growth form,
-  // depth from water affinity) unless the manual override is on.
-  const autoRadius = autoCupRadius(selectedPlant, growthForm)
-  const cupCount   = planterManual ? manualCups.count  : morphParams.m
-  const cupRadius  = planterManual ? manualCups.radius : autoRadius
-  // Too steep a top for clean cups → a small automatic flat top. podParams is
-  // what the pod is actually built from; the Flat top slider keeps the user's value.
-  // Steep top → move cups inward first, else a small automatic flat top.
-  const placement = useMemo(() => planCupPlacement(morphParams, POD_HALF, cupCount, cupRadius),
-    [morphParams, cupCount, cupRadius])
-  const autoFlat  = placement.flat
-  const podParams = useMemo(() => autoFlat?.auto ? { ...morphParams, flatTop: autoFlat.flatTop } : morphParams,
-    [morphParams, autoFlat])
-  const cupLayout  = useMemo(() => layoutCups(podParams, POD_HALF, cupCount, cupRadius, !planterManual, placement.ringFraction),
-    [podParams, cupCount, cupRadius, planterManual, placement.ringFraction])
-
-  // Outer hull (no cups): the waterline is solved on it, with the cups'
-  // contents counted as part of the floating mass.
-  const hullGeometry = useMemo(() => buildGeometry(podParams, POD_HALF, [], segments), [podParams, segments])
-  const hull         = useMemo(() => prepareHull(hullGeometry), [hullGeometry])
-
-  // Cups and waterline depend on each other (cup depth follows the waterline;
-  // the cups swap mycelium for heavier wet medium), so settle them together.
-  // The cup void is estimated while settling, then calibrated once against the
-  // real carved mesh and settled again.
-  const { cups, geometry } = useMemo(() => {
-    const settle = (voidScale) => settleFloat(hull, salinity,
-      waterlineY => resolveCups(cupLayout, {
-        manualDepth: planterManual ? manualCups.depth : null,
-        indicator, waterlineY, podHeight: hull.maxZ - hull.minZ,
-      }),
-      c => floatingMass({ hullVolume: hull.volume, materialVolume: hull.volume - voidScale * cupVoidEstimate(c),
-                          cupCount: c.length, growthForm, dryDensity: mycelium.density, saturation }).total,
-      5).cups
-    const carve = (c) => c.length ? buildGeometry(podParams, POD_HALF, c, segments) : hullGeometry
-    let c = settle(1), g = carve(c)
-    const estimate = cupVoidEstimate(c)
-    if (!planterManual && estimate > 0) {
-      c = settle((hull.volume - meshVolume(g)) / estimate)
-      g.dispose(); g = carve(c)
-    }
-    return { cups: c, geometry: g }
-  }, [hull, hullGeometry, podParams, segments, salinity, cupLayout, planterManual, manualCups.depth,
-      indicator, growthForm, mycelium.density, saturation])
-
-  // Stats from the real (cut) mesh; the final waterline uses the same mass.
-  const volume   = useMemo(() => meshVolume(geometry), [geometry])
-  const surfArea = useMemo(() => meshSurfaceArea(geometry), [geometry])
-  const massAt   = (sat) => floatingMass({ hullVolume: hull.volume, materialVolume: volume, cupCount: cups.length,
-                                           growthForm, dryDensity: mycelium.density, saturation: sat })
-  const mass     = massAt(saturation)
-  const buoyancy = useMemo(() => floatState(hull, mass.total, salinity), [hull, mass.total, salinity])
-  // Same design, bone-dry vs. fully water-logged mycelium
-  const dryPct   = floatState(hull, massAt(0).total, salinity).percentSubmerged
-  const satPct   = floatState(hull, massAt(1).total, salinity).percentSubmerged
-
-  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length
-  const cupDepth   = cups.length ? mean(cups.map(c => c.depth)) : 0
-  const cupClamped = !planterManual && cups.some(c => c.clamped)
-  // Achieved root zone (cup floor vs. waterline); target offset when there are no cups.
-  const rootOffset = cups.length ? mean(cups.map(c => c.floor)) - buoyancy.waterlineY
-                                 : affinityFor(indicator).rootOffset
+  // Everything that determines the pod, as plain JSON (shared / replayed as-is).
+  const design = useMemo(() => ({
+    morph:   morphParams,
+    planter: { manual: planterManual, ...manualCups },
+    plant:   selectedPlant && { scientific_name: selectedPlant.scientific_name,
+                                common_name: selectedPlant.common_name, indicator: selectedPlant.indicator },
+    salinity, myceliumIdx, saturation,
+  }), [morphParams, planterManual, manualCups, selectedPlant, salinity, myceliumIdx, saturation])
+  const pod = useMemo(() => computePod(design, { segments }), [design, segments])
+  const { mycelium, indicator, growthForm, autoRadius, cupCount, cupRadius, placement, autoFlat,
+          podParams, cups, geometry, volume, surfArea, mass, buoyancy, dryPct, satPct,
+          cupDepth, cupClamped, rootOffset } = pod
 
   const togglePlanterManual = () => {
     if (!planterManual) setManualCups({ count: cupCount, radius: +(cups[0]?.radius ?? autoRadius).toFixed(3),
@@ -178,7 +122,7 @@ export default function App() {
     <div className="app">
 
       {/* ═══ LEFT — Site Conditions + Biotic Candidates ═══ */}
-      <div className="panel" ref={setLeftPanel}>
+      <div className="panel" ref={setLeftPanel} onPointerDown={startDrag}>
 
         <div className="panel-header">
           <h1>Biopod</h1>
