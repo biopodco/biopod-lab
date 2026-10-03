@@ -19,9 +19,10 @@ export const LOAD_CONFIG = {
     default:   0.8,
   },
 
-  // Mycelium composites absorb water over time. At 100 % saturation the body
-  // holds this much water per kg of dry material (2.0 = 200 % of dry mass,
-  // within the ~100–300 % reported for mycelium–fibre composites).
-  myceliumWaterUptake: 2.0,
+  // Water held per kg of dry mycelium at 100 % saturation (0.3 = 30 % of dry
+  // mass). PLACEHOLDER until measured: our pods grow a chitinous outer skin
+  // that keeps them very buoyant and limits water uptake, so this is far
+  // below the ~100–300 % reported for skinless mycelium–fibre composites.
+  myceliumWaterUptake: 0.3,
   defaultSaturation:   0,       // 0–1, starting value of the slider
 }
