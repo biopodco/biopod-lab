@@ -138,10 +138,16 @@ export default function App({ visit = 1, onNextVisitor }) {
 
   const confirmShare = async () => {
     setShareStage("sending")
-    const number = await shareDesign(galleryRow(session, design, pod))
+    const result = await shareDesign(galleryRow(session, design, pod))
     refreshCooldown()
-    rec(r => { r.record("share", { gallery_number: number }); r.end("shared") })
-    setShareStage(number != null ? { number } : { queued: true })
+    if (result.rejected) {
+      // refused by the database: tell the visitor, keep their design, no reset
+      rec(r => r.record("share_rejected", { message: result.rejected }))
+      setShareStage(result)
+      return
+    }
+    rec(r => { r.record("share", { gallery_number: result.number ?? null }); r.end("shared") })
+    setShareStage(result)
     setTimeout(() => onNextVisitor?.(), 5000)
   }
 
