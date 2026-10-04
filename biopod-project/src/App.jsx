@@ -222,7 +222,7 @@ export default function App({ visit = 1, onNextVisitor }) {
             <DataRow label="pH"           value={waterQuality?.pH?.value}/>
             <DataRow label="Dissolved O₂" value={waterQuality?.dissolved_oxygen_mgl?.value} unit="mg/L"/>
             <DataRow label="Salinity est." value={waterQuality?.salinity_ppt_estimated?.value} unit="ppt"/>
-            <div style={{fontSize:8,color:"var(--text-muted)",marginTop:3,fontStyle:"italic"}}>
+            <div className="hint" style={{marginTop:4}}>
               Charles River · USGS live sensors
             </div>
           </div>
@@ -230,23 +230,22 @@ export default function App({ visit = 1, onNextVisitor }) {
 
         {/* BIOTIC CANDIDATES */}
         <Accordion id="biotic" title="02 · Biotic candidates" acc={leftAcc}>
-          <div style={{fontSize:9,color:"var(--text-muted)",marginBottom:6}}>
+          <div className="panel-text" style={{marginBottom:8}}>
             Water affinity sets root-zone depth vs. the waterline
           </div>
 
           {/* Indicator filter */}
-          <div className="toggle-row" style={{marginBottom:6}}>
+          <div className="toggle-row" style={{marginBottom:8}}>
             {["OBL","FACW","FAC"].map(ind => (
               <button key={ind}
                 className={`toggle-btn ${filterIndicator===ind?"active":""}`}
                 onClick={() => chooseIndicator(ind)} data-track={`button:${ind}`}
-                style={{fontSize:8}}
               >{ind}</button>
             ))}
           </div>
 
           {/* Indicator description */}
-          <div style={{fontSize:8,color:"var(--text-muted)",marginBottom:6,fontStyle:"italic"}}>
+          <div className="hint" style={{marginBottom:8}}>
             {affinityFor(filterIndicator).label} — {affinityFor(filterIndicator).note}
           </div>
 
@@ -256,36 +255,17 @@ export default function App({ visit = 1, onNextVisitor }) {
             placeholder={`Search ${plants?.[filterIndicator]?.length||0} species...`}
             value={search}
             onChange={e => setSearch(e.target.value)} data-track="control:search"
-            style={{
-              width:"100%", padding:"4px 8px", fontSize:10,
-              border:"1px solid var(--border)", borderRadius:"var(--radius-sm)",
-              background:"var(--bg-card)", color:"var(--text-primary)",
-              marginBottom:6, boxSizing:"border-box"
-            }}
+            className="search-input"
           />
 
           {/* Plant list */}
-          <div style={{
-            display:"flex", flexDirection:"column", gap:2,
-            maxHeight:160, overflowY:"auto"
-          }}>
+          <div className="plant-list">
             {filteredPlants.map(p => (
               <button key={p.scientific_name}
                 onClick={() => selectPlant(p)} data-track="plant-list"
-                style={{
-                  background: selectedPlant?.scientific_name===p.scientific_name
-                    ? "var(--dark-marsh)" : "transparent",
-                  border: `1px solid ${
-                    selectedPlant?.scientific_name===p.scientific_name
-                      ? "var(--dark-marsh)" : "var(--border)"}`,
-                  color: selectedPlant?.scientific_name===p.scientific_name
-                    ? "var(--marsh)" : "var(--text-muted)",
-                  padding:"3px 7px", cursor:"pointer", fontSize:9,
-                  textAlign:"left", borderRadius:"var(--radius-sm)"
-                }}
-              >
-                <span style={{fontStyle:"italic"}}>{p.scientific_name}</span>
-                {p.common_name && <span style={{color:"inherit",opacity:0.7}}> · {p.common_name}</span>}
+                className={`plant-item ${selectedPlant?.scientific_name === p.scientific_name ? "selected" : ""}`}>
+                <span className="sci">{p.scientific_name}</span>
+                {p.common_name && <span className="common"> · {p.common_name}</span>}
               </button>
             ))}
           </div>
@@ -294,7 +274,7 @@ export default function App({ visit = 1, onNextVisitor }) {
         {/* Selected plant */}
         <Accordion id="plant" title="Selected plant" acc={leftAcc}>
         {!selectedPlant && (
-          <div style={{fontSize:9,color:"var(--text-muted)",fontStyle:"italic"}}>No species selected</div>
+          <div className="hint">No species selected</div>
         )}
         {selectedPlant && (
           <div className="species-card">
@@ -321,23 +301,19 @@ export default function App({ visit = 1, onNextVisitor }) {
       <div className="canvas-wrapper" data-track="canvas">
         <div className={`canvas-overlay overlay-zone zone-badge ${zone}`}>{zone} zone</div>
 
-        <div className="canvas-overlay" style={{
-          top:16, left:16, background:"rgba(245,240,232,0.92)", textAlign:"center",
-          border:"1px solid var(--border-strong)",
-          borderRadius:"var(--radius-md)", padding:"8px 12px"
-        }}>
-          <div style={{fontSize:7,color:"var(--text-muted)",letterSpacing:1,marginBottom:2}}>BUOYANCY</div>
-          <div style={{fontSize:14,fontWeight:600,color:"var(--dark-marsh)"}}>
+        <div className="canvas-overlay buoy-card">
+          <div className="buoy-label">Buoyancy</div>
+          <div className="buoy-value">
             {buoyancy.percentSubmerged}% submerged
           </div>
-          <div style={{fontSize:8,color:"var(--text-muted)"}}>
+          <div className="buoy-sub">
             {Math.round(myceliumDensity(mycelium.density, saturation))} / {buoyancy.waterDensity} kg/m³
           </div>
-          <div style={{fontSize:8,color:"var(--text-muted)"}}>
+          <div className="buoy-sub">
             dry {dryPct}% · saturated {satPct}%
           </div>
           {selectedPlant && (
-            <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
+            <div className="buoy-roots">
               {selectedPlant.indicator} → roots {formatRootZone(rootOffset, " waterline")}
             </div>
           )}
@@ -539,7 +515,7 @@ export default function App({ visit = 1, onNextVisitor }) {
             <span>G-code</span>
             <span className="density-value">CNC / print</span>
           </button>
-          <div style={{fontSize:8,color:"var(--text-muted)",marginTop:4,fontStyle:"italic"}}>
+          <div className="hint" style={{marginTop:6}}>
             AM fungi richness: {biopodData?.fungal_community?.am_richness?.toFixed?.(1)||"—"} sp.
           </div>
         </Accordion>
