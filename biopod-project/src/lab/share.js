@@ -40,12 +40,23 @@ export function galleryRow(session, design, pod) {
   }
 }
 
-// Queue the entry, then wait briefly for its gallery number. Offline, the
-// entry stays queued (and still appears in the gallery once uploaded).
+// Friendly text for shares the database refused (see supabase/lab_hardening.sql).
+export function rejectionMessage(reason) {
+  if (reason === "gallery_busy")  return "The gallery is receiving a lot of pods right now. Please try sharing again in a minute."
+  if (reason === "session_limit") return "This visit has already shared a pod. Please try again in a minute."
+  return "This design couldn't be saved to the gallery. Please adjust it and try again, or ask a BIOPOD team member."
+}
+
+// Queue the entry, then wait briefly for the database's answer.
+//   { number }            shared, with its gallery number
+//   { queued: true }      offline / slow: saved on this device, uploads later
+//   { rejected: message } refused (busy or invalid); not retried
 export async function shareDesign(row, waitMs = 4000) {
   try { localStorage.setItem(LAST_SHARE_KEY, String(Date.now())) } catch { /* private mode */ }
   enqueue("lab_gallery_entries", row)
   const timeout = new Promise(r => setTimeout(() => r(null), waitMs))
   const res = await Promise.race([whenUploaded(row.id), timeout])
-  return res?.gallery_number ?? null
+  if (!res) return { queued: true }
+  if (!res.ok) return { rejected: rejectionMessage(res.reason) }
+  return res.data?.gallery_number != null ? { number: res.data.gallery_number } : { queued: true }
 }
