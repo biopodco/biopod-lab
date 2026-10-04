@@ -22,7 +22,7 @@
 }
 .gallery-meta { display: flex; gap: 18px; align-items: center; font-size: 9px; color: var(--text-muted); letter-spacing: 1px; }
 .gallery-meta a { color: var(--text-secondary); text-decoration: none; }
-.gallery-meta a:hover { color: var(--new-growth); }
+.gallery-meta a:hover { color: var(--text-accent); }
 .gallery-page.kiosk { padding-top: 48px; }
 
 .gallery-empty { position: relative; z-index: 3; font-size: 11px; color: var(--text-muted); padding: 40px 0; }
@@ -113,7 +113,7 @@
 .admin-card input { font-family: var(--font-ui); font-size: 12px; padding: 7px 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
 .admin-card .toggle-btn { padding: 8px 0; }
 .admin-label { font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-label); }
-.admin-warn { font-size: 10px; color: var(--soft-silt); }
+.admin-warn { font-size: 10px; color: var(--text-warn); }
 .admin-msg { font-size: 10px; color: var(--text-muted); }
 .link-btn { border: none; background: none; color: var(--text-secondary); text-decoration: underline; cursor: pointer; font-size: 10px; margin-left: 6px; }
 .admin-bar {

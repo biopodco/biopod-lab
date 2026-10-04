@@ -263,6 +263,7 @@ export default function App({ visit = 1, onNextVisitor }) {
           }}>
             {filteredPlants.map(p => (
               <button key={p.scientific_name}
+                className={selectedPlant?.scientific_name===p.scientific_name ? "selected" : undefined}
                 onClick={() => selectPlant(p)} data-track="plant-list"
                 style={{
                   background: selectedPlant?.scientific_name===p.scientific_name
@@ -277,7 +278,7 @@ export default function App({ visit = 1, onNextVisitor }) {
                 }}
               >
                 <span style={{fontStyle:"italic"}}>{p.scientific_name}</span>
-                {p.common_name && <span style={{color:"inherit",opacity:0.7}}> · {p.common_name}</span>}
+                {p.common_name && <span className="plant-common"> · {p.common_name}</span>}
               </button>
             ))}
           </div>
@@ -314,7 +315,7 @@ export default function App({ visit = 1, onNextVisitor }) {
         <div className={`canvas-overlay overlay-zone zone-badge ${zone}`}>{zone} zone</div>
 
         <div className="canvas-overlay" style={{
-          top:16, left:16, background:"rgba(245,240,232,0.92)", textAlign:"center",
+          top:16, left:16, background:"rgba(245,240,232,0.96)", textAlign:"center",
           border:"1px solid var(--border-strong)",
           borderRadius:"var(--radius-md)", padding:"8px 12px"
         }}>
@@ -329,7 +330,7 @@ export default function App({ visit = 1, onNextVisitor }) {
             dry {dryPct}% · saturated {satPct}%
           </div>
           {selectedPlant && (
-            <div style={{fontSize:8,color:"var(--new-growth)",marginTop:3}}>
+            <div style={{fontSize:8,color:"var(--text-accent)",marginTop:3}}>
               {selectedPlant.indicator} → roots {formatRootZone(rootOffset, " waterline")}
             </div>
           )}

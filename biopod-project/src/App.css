@@ -28,8 +28,11 @@ html, body {
 
   --text-primary:   var(--dark-marsh);
   --text-secondary: #4A6B4A;
-  --text-muted:     #8A9A7A;
-  --text-label:     #6B8B4A;
+  /* text colours meet WCAG AA (≥ 4.5:1) on white, card and marsh backgrounds */
+  --text-muted:     #5C6B4E;
+  --text-label:     #4D6B33;
+  --text-accent:    #4E6A1C;   /* green text (values, highlights) */
+  --text-warn:      #86592D;   /* warning text */
 
   --border:         rgba(27, 74, 27, 0.12);
   --border-strong:  rgba(27, 74, 27, 0.25);
@@ -157,7 +160,7 @@ body {
   text-align: left;
 }
 
-.accordion-header:hover { color: var(--new-growth); }
+.accordion-header:hover { color: var(--text-accent); }
 .accordion:not(.open) .accordion-header { margin-bottom: 0; }
 
 .accordion-caret {
@@ -177,8 +180,8 @@ body {
 
 .data-row .label          { color: var(--text-muted); white-space: nowrap; margin-right: 6px; }
 .data-row .value          { color: var(--text-secondary); font-weight: 500; }
-.data-row .value.highlight { color: var(--new-growth); font-weight: 600; }
-.data-row .value.warning   { color: var(--soft-silt); }
+.data-row .value.highlight { color: var(--text-accent); font-weight: 600; }
+.data-row .value.warning   { color: var(--text-warn); }
 
 /* ── Zone badge ── */
 .zone-badge {
@@ -191,7 +194,7 @@ body {
   width: fit-content;
 }
 
-.zone-badge.freshwater { background: var(--clear-water); color: #fff; }
+.zone-badge.freshwater { background: #A9D0F2;            color: var(--dark-marsh); }
 .zone-badge.brackish   { background: var(--hope);        color: var(--dark-marsh); }
 .zone-badge.coastal    { background: var(--dark-marsh);   color: var(--marsh); }
 
@@ -239,7 +242,7 @@ body {
   transition: all 0.15s ease;
 }
 
-.toggle-btn:hover  { border-color: var(--new-growth); color: var(--new-growth); }
+.toggle-btn:hover  { border-color: var(--new-growth); color: var(--text-accent); }
 .toggle-btn.active { background: var(--dark-marsh); border-color: var(--dark-marsh); color: var(--marsh); }
 
 /* ── Density selector ── */
@@ -273,7 +276,7 @@ body {
   margin-bottom: 0;
 }
 
-.density-btn .density-value { font-weight: 600; color: var(--new-growth); font-size: 8px; }
+.density-btn .density-value { font-weight: 600; color: var(--text-accent); font-size: 8px; }
 
 /* ── Species pills ── */
 .species-grid { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -290,10 +293,10 @@ body {
   transition: all 0.15s ease;
 }
 
-.species-pill:hover              { border-color: var(--new-growth); color: var(--new-growth); }
+.species-pill:hover              { border-color: var(--new-growth); color: var(--text-accent); }
 .species-pill.selected           { background: var(--dark-marsh); border-color: var(--dark-marsh); color: var(--marsh); }
-.species-pill.remediator         { border-color: var(--new-growth); color: var(--new-growth); }
-.species-pill.remediator.selected { background: var(--new-growth); color: #fff; }
+.species-pill.remediator         { border-color: var(--new-growth); color: var(--text-accent); }
+.species-pill.remediator.selected { background: var(--text-accent); color: #fff; }
 
 /* ── Species card ── */
 .species-card {
@@ -374,7 +377,7 @@ body {
 
 .morph-value {
   font-size: 9px;
-  color: var(--new-growth);
+  color: var(--text-accent);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -400,7 +403,7 @@ body {
 .planter-note {
   font-size: 8px;
   font-style: italic;
-  color: var(--soft-silt);
+  color: var(--text-warn);
   line-height: 1.35;
   margin-top: 4px;
 }
@@ -456,8 +459,12 @@ body {
   font-weight: 600;
 }
 
-.confidence-tag.low  { background: rgba(160,120,80,0.15); color: var(--soft-silt); }
-.confidence-tag.high { background: rgba(107,139,42,0.15); color: var(--new-growth); }
+.confidence-tag.low  { background: rgba(160,120,80,0.15); color: var(--text-warn); }
+.confidence-tag.high { background: rgba(107,139,42,0.15); color: var(--text-accent); }
+
+/* Plant list (common name after the scientific name) */
+.plant-common          { color: var(--text-muted); }
+.selected .plant-common { color: #D9E3CF; }
 
 /* ── Loading ── */
 .loading {
@@ -487,7 +494,7 @@ body {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.95);   /* over the 3D scene */
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   padding: 3px 8px;
@@ -520,7 +527,7 @@ body {
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(27, 74, 27, 0.18);
 }
-.share-btn:hover:not(:disabled) { background: var(--new-growth); border-color: var(--new-growth); }
+.share-btn:hover:not(:disabled) { background: var(--text-accent); border-color: var(--text-accent); }
 .share-btn:disabled { background: var(--bg-card); color: var(--text-muted); border-color: var(--border-strong);
                       box-shadow: none; cursor: default; letter-spacing: 1.5px; }
 
@@ -557,6 +564,10 @@ body {
   letter-spacing: 0.5px;
   white-space: nowrap;
   pointer-events: none;
+  /* over the 3D scene: light backing pill */
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
 }
 
 /* ── Screens & touch ── */
