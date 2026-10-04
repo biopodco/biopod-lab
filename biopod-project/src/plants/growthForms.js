@@ -7,6 +7,12 @@
 // deliberately left unmapped (rooted submerged / floating-leaved aquatics,
 // clubmosses, glassworts, pitcher plants) use the "default" form.
 // SPECIES_OVERRIDES is checked first, for species that differ from their genus.
+//
+// FUTURE: flower colour and plant height should come from trait data (e.g. the
+// TRY plant trait database: flower colour, plant height vegetative) per
+// species. Until then every flower head uses one neutral palette and height
+// comes from the growth form (PLANT_CONFIG in buildPlants.js), so neither
+// claims to be botanically accurate.
 
 export const GROWTH_FORMS = ["graminoid", "forb", "shrub", "vine", "aquatic", "default"]
 

@@ -23,7 +23,10 @@ export const PLANT_CONFIG = {
   },
   // per-species variation, seeded by scientific name
   variation: { height: 0.2, leaves: 0.25, hue: 0.035, light: 0.06 },
-  flowerColors: ["#8E5DB8", "#E8C547", "#F2EEE6", "#D96C9A", "#5E7FD6", "#E07B39"],
+  // One neutral palette for every flower head: no real flower-colour data yet,
+  // so nothing should look botanically specific (see growthForms.js).
+  flower: { petalBase: "#D8CEB2", petalTip: "#EEE8D7", centre: "#A8873F",
+            petals: 12, tiltDeg: 15 },
   stemColor: "#6B5A3A",
 }
 
@@ -131,7 +134,7 @@ function graminoid(b, { rand, depth, H, n, leafA, leafB, sway, spread }) {
   }
 }
 
-function forb(b, { rand, depth, H, n, leafA, leafB, sway, spread, flowerColor, stemColor }) {
+function forb(b, { rand, depth, H, n, leafA, leafB, sway, spread, flower }) {
   const crown = depth + 0.02
   // short petiole stems from the plug up to the rosette crown
   for (let k = 0; k < 3; k++) {
@@ -163,16 +166,62 @@ function forb(b, { rand, depth, H, n, leafA, leafB, sway, spread, flowerColor, s
                     at.clone().addScaledVector(d, L * 0.8).setZ(at.z + L * 0.25), at.clone().addScaledVector(d, L)),
       { side: perp(dir), width: broadLeaf(L * 0.35), segments: 6, colorA: leafA, colorB: leafB, sway: sway * t * t, phase: 1 })
   }
-  if (flowerColor) {
-    const head = stem(1), petalL = 0.045
-    for (let k = 0; k < 6; k++) {
-      const dir = k * Math.PI / 3, d = horizontal(dir)
-      ribbon(b, cubic(head, head.clone().addScaledVector(d, petalL * 0.3).setZ(head.z + 0.01),
-                      head.clone().addScaledVector(d, petalL * 0.7).setZ(head.z + 0.012), head.clone().addScaledVector(d, petalL)),
-        { side: perp(dir), width: broadLeaf(0.035), segments: 4, colorA: flowerColor, colorB: flowerColor, sway, phase: 1 })
+  if (flower) {
+    // face mostly up, tilted gently the way the stem leans
+    const tilt = THREE.MathUtils.degToRad(PLANT_CONFIG.flower.tiltDeg)
+    const leanDir = lean.lengthSq() > 1e-8 ? lean.clone().normalize() : v3(1, 0, 0)
+    const axis = v3(0, 0, Math.cos(tilt)).addScaledVector(leanDir, Math.sin(tilt))
+    flowerHead(b, { at: stem(1), axis, ...flower, sway, phase: 1 })
+  }
+}
+
+// Flower head: a low domed centre with petals evenly spaced around it, cupped
+// slightly upward. Every vertex gets the stem tip's full sway, so the head
+// moves as one rigid piece instead of shearing away from the stem.
+function flowerHead(b, { at, axis, petals, petalBase, petalTip, centre, sway, phase,
+                         centreR = 0.011, domeH = 0.006, petalL = 0.036, petalW = 0.014, cupDeg = 18 }) {
+  const U = axis.clone().normalize()
+  const E1 = (Math.abs(U.z) < 0.9 ? v3(0, 0, 1) : v3(1, 0, 0)).cross(U).normalize()
+  const E2 = U.clone().cross(E1)
+  const P = v3(), c = new THREE.Color()
+  const around = (a) => E1.clone().multiplyScalar(Math.cos(a)).addScaledVector(E2, Math.sin(a))
+  const vert = (p, col) => b.vertex(p, col, sway, phase)
+
+  // centre: a shallow dome (apex + rings)
+  const rings = 3, sides = 14
+  const apex = vert(P.copy(at).addScaledVector(U, domeH), centre)
+  for (let i = 1; i <= rings; i++) {
+    const phi = (i / rings) * Math.PI / 2
+    for (let k = 0; k < sides; k++) {
+      P.copy(at).addScaledVector(around(2 * Math.PI * k / sides), centreR * Math.sin(phi))
+        .addScaledVector(U, domeH * Math.cos(phi))
+      vert(P, centre)
     }
-    tube(b, cubic(head, head.clone().setZ(head.z + 0.01), head.clone().setZ(head.z + 0.02), head.clone().setZ(head.z + 0.025)),
-      { radius: t => 0.014 * Math.sin(Math.PI * (0.15 + 0.7 * t)), color: stemColor, sides: 6, segments: 3, sway, phase: 1 })
+  }
+  const ringStart = (i) => apex + 1 + (i - 1) * sides
+  for (let k = 0; k < sides; k++) b.idx.push(apex, ringStart(1) + k, ringStart(1) + (k + 1) % sides)
+  for (let i = 1; i < rings; i++) for (let k = 0; k < sides; k++) {
+    const a = ringStart(i) + k, a2 = ringStart(i) + (k + 1) % sides
+    const n = ringStart(i + 1) + k, n2 = ringStart(i + 1) + (k + 1) % sides
+    b.idx.push(a, n, a2, a2, n, n2)
+  }
+
+  // petals: flat strips from under the centre's rim outward, rising slightly
+  const segs = 5, rise = Math.tan(THREE.MathUtils.degToRad(cupDeg))
+  for (let k = 0; k < petals; k++) {
+    const a = 2 * Math.PI * k / petals
+    const out = around(a), side = around(a + Math.PI / 2)
+    const lift = (k % 2) * 0.0006                 // alternate petals overlap without z-fighting
+    const start = b.pos.length / 3
+    for (let j = 0; j <= segs; j++) {
+      const t = j / segs, r = centreR * 0.75 + petalL * t
+      const w = petalW * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * t)), 0.6)
+      P.copy(at).addScaledVector(out, r).addScaledVector(U, lift + rise * petalL * t * t)
+      c.copy(petalBase).lerp(petalTip, Math.min(1, t * 1.6))
+      vert(P.clone().addScaledVector(side,  0.5 * w), c)
+      vert(P.clone().addScaledVector(side, -0.5 * w), c)
+      if (j < segs) { const v = start + j * 2; b.idx.push(v, v + 2, v + 1, v + 2, v + 3, v + 1) }
+    }
   }
 }
 
@@ -266,7 +315,7 @@ const FORM_BUILDERS = { graminoid, forb, shrub, vine, aquatic, default: fallback
 // `depth` deep and `cupRadius` wide. Same species → same geometry.
 export function buildPlantCluster(plant, form, depth, cupRadius, leafBudget) {
   const cfg = PLANT_CONFIG.forms[form] ?? PLANT_CONFIG.forms.default
-  const { variation: v, flowerColors } = PLANT_CONFIG
+  const { variation: v } = PLANT_CONFIG
   const rand = seededRandom(plant?.scientific_name ?? "default")
   const jitter = (amt) => 1 + (rand() * 2 - 1) * amt
 
@@ -274,17 +323,24 @@ export function buildPlantCluster(plant, form, depth, cupRadius, leafBudget) {
   const light = cfg.light + (rand() * 2 - 1) * v.light
   const leafA = new THREE.Color().setHSL(hue, cfg.sat, light * 0.7)
   const leafB = new THREE.Color().setHSL(hue - 0.02, cfg.sat * 0.9, Math.min(0.7, light * 1.45))
-  const flowerColor = rand() < 0.75 ? new THREE.Color(flowerColors[Math.floor(rand() * flowerColors.length)]) : null
+  // Most species flower; same neutral colours for all.
+  const fc = PLANT_CONFIG.flower
+  const flowers = rand() < 0.75
+  if (flowers) rand()   // used to pick a colour; still drawn so each species' leaves stay as they were
+  const flower = flowers ? {
+    petals: fc.petals,
+    petalBase: new THREE.Color(fc.petalBase), petalTip: new THREE.Color(fc.petalTip), centre: new THREE.Color(fc.centre),
+  } : null
 
   const s = PLANT_CONFIG.scale
   const b = new Builder()
   FORM_BUILDERS[form in FORM_BUILDERS ? form : "default"](b, {
     rand, depth: depth / s,
     H: cfg.emergent * jitter(v.height),
-    // forb flower petals (6) come out of the same leaf budget
-    n: Math.max(3, Math.min(leafBudget - (form === "forb" && flowerColor ? 6 : 0),
+    // a forb flower head counts as 6 leaves of the same budget
+    n: Math.max(3, Math.min(leafBudget - (form === "forb" && flower ? 6 : 0),
                             Math.round(cfg.leaves * jitter(v.leaves)))),
-    leafA, leafB, flowerColor,
+    leafA, leafB, flower,
     stemColor: new THREE.Color(PLANT_CONFIG.stemColor),
     sway: PLANT_CONFIG.swayAmplitude,
     spread: cupRadius * 0.8 / s,
