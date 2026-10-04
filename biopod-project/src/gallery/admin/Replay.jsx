@@ -5,6 +5,7 @@ import { computePod, DEFAULT_DESIGN } from "../../pod/computePod"
 import { PodScene } from "../PodScene"
 import { sessionEvents } from "./adminData"
 import { designOf } from "../entries"
+import { controlLabel } from "../../pod/labels"
 
 const TRAIL_MS = 3000
 const SPEEDS = [1, 4, 16]
@@ -23,7 +24,7 @@ const fmt = (ms) => {
 
 function describe(e) {
   switch (e.type) {
-    case "param":     return `${e.control}: ${e.from} → ${e.to}`
+    case "param":     return `${controlLabel(e.control)}: ${e.from} → ${e.to}`
     case "view":      return `${e.control}: ${e.from} → ${e.to}`
     case "plant":     return `plant → ${e.to?.scientific_name ?? "none"}`
     case "category":  return `category ${e.from} → ${e.to}`

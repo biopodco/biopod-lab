@@ -9,6 +9,7 @@ import { computePod, DEFAULT_DESIGN } from "./pod/computePod"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE, FrameForAspect } from "./components/Scene"
 import { Accordion, DataRow, MorphSlider } from "./components/ui"
+import { PARAM_LABELS } from "./pod/labels"
 import { useAccordion } from "./components/accordion"
 import { StatusDot } from "./lab/StatusDot"
 import { ShareDialog } from "./lab/ShareDialog"
@@ -441,26 +442,26 @@ export default function App({ visit = 1, onNextVisitor }) {
         </Accordion>
 
         {/* Superformula */}
-        <Accordion id="superformula" title="Superformula · θ" acc={rightAcc}>
-          <MorphSlider label="Symmetry (m)" value={morphParams.m} min={1} max={12} step={1}
+        <Accordion id="superformula" title="Shape" acc={rightAcc}>
+          <MorphSlider label={PARAM_LABELS.m} value={morphParams.m} min={1} max={12} step={1}
             desc="Rotational lobes → planter cup count"
             onChange={v => setParam("m",v)}/>
-          <MorphSlider label="Inflation (n1)" value={morphParams.n1} min={0.1} max={5} step={0.1}
+          <MorphSlider label={PARAM_LABELS.n1} value={morphParams.n1} min={0.1} max={5} step={0.1}
             desc="Overall form → buoyancy volume"
             onChange={v => setParam("n1",v)}/>
-          <MorphSlider label="Texture (n2)" value={morphParams.n2} min={0.1} max={5} step={0.1}
+          <MorphSlider label={PARAM_LABELS.n2} value={morphParams.n2} min={0.1} max={5} step={0.1}
             desc="Surface complexity → filtration area"
             onChange={v => setParam("n2",v)}/>
-          <MorphSlider label="Texture (n3)" value={morphParams.n3} min={0.1} max={5} step={0.1}
+          <MorphSlider label={PARAM_LABELS.n3} value={morphParams.n3} min={0.1} max={5} step={0.1}
             desc="Lateral texture → root intermingling"
             onChange={v => setParam("n3",v)}/>
         </Accordion>
 
         <Accordion id="stretch" title="Stretch" acc={rightAcc}>
-          <MorphSlider label="Stretch X (a)" value={morphParams.stretchX} min={0.3} max={2.5} step={0.05}
+          <MorphSlider label={PARAM_LABELS.stretchX} value={morphParams.stretchX} min={0.3} max={2.5} step={0.05}
             desc="Horizontal spread → lateral root area"
             onChange={v => setParam("stretchX",v)}/>
-          <MorphSlider label="Stretch Y (b)" value={morphParams.stretchY} min={0.3} max={2.5} step={0.05}
+          <MorphSlider label={PARAM_LABELS.stretchY} value={morphParams.stretchY} min={0.3} max={2.5} step={0.05}
             desc="Vertical depth → root accommodation"
             onChange={v => setParam("stretchY",v)}/>
         </Accordion>
@@ -484,7 +485,7 @@ export default function App({ visit = 1, onNextVisitor }) {
           </div>
           <MorphSlider label="Count" value={cupCount} min={0} max={12} step={1}
             disabled={!planterManual}
-            desc={planterManual ? "Planter cups around the pod" : "Auto · follows Symmetry (m)"}
+            desc={planterManual ? "Planter cups around the pod" : "Auto · follows Symmetry"}
             onChange={v => changeManualCup("count", v)}/>
           <MorphSlider label="Cup radius" unit="cm" min={1} max={10} step={0.1}
             value={+((cups[0]?.radius ?? cupRadius) * 100).toFixed(1)}

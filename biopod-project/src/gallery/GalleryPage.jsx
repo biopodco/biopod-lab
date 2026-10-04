@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from "react"
 import { Canvas } from "@react-three/fiber"
 import { View, PerspectiveCamera, OrbitControls } from "@react-three/drei"
 import { computePod } from "../pod/computePod"
+import { PARAM_LABELS } from "../pod/labels"
 import { designOf, numberLabel } from "./entries"
 import { MYCELIUM } from "../physics/buoyancy"
 import { StatusDot } from "../lab/StatusDot"
@@ -124,8 +125,7 @@ function DetailCard({ entry, onClose }) {
           <Row label="Wetland status" value={entry.wetland_status ?? "—"}/>
           <Row label="Shared" value={isNaN(date) ? "—" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}/>
           <div className="detail-heading">Morphology</div>
-          <Row label="Symmetry m · n1 · n2 · n3" value={`${m.m} · ${m.n1} · ${m.n2} · ${m.n3}`}/>
-          <Row label="Stretch X · Y" value={`${m.stretchX} · ${m.stretchY}`}/>
+          {["m", "n1", "n2", "n3", "stretchX", "stretchY"].map(k => <Row key={k} label={PARAM_LABELS[k]} value={m[k]}/>)}
           <Row label="Flat top · bottom" value={`${m.flatTop} · ${m.flatBottom}`}/>
           <div className="detail-heading">Planter cups {pl.manual ? "· manual override" : "· automatic"}</div>
           <Row label="Count" value={r.cup_count ?? pod.cups.length}/>
