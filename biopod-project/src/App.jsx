@@ -19,6 +19,13 @@ import "./App.css"
 
 const PLANT_LIST_LIMIT = 60
 
+// Site water-quality rows; each is shown only when the dataset has a real value.
+const SITE_READINGS = [
+  { key: "pH",                     label: "pH" },
+  { key: "dissolved_oxygen_mgl",   label: "Dissolved O₂", unit: "mg/L" },
+  { key: "salinity_ppt_estimated", label: "Salinity est.", unit: "ppt" },
+]
+
 function filterPlants(plants, indicator, search) {
   const list = plants?.[indicator] || []
   const q = search.trim().toLowerCase()
@@ -180,6 +187,11 @@ export default function App({ visit = 1, onNextVisitor }) {
   }
 
   const waterQuality = biopodData?.water_quality?.parameters || {}
+  const siteReadings = SITE_READINGS
+    .map(r => ({ ...r, p: waterQuality[r.key] }))
+    .filter(r => Number.isFinite(r.p?.value))
+    .map(r => ({ key: r.key, label: r.label, unit: r.unit, value: r.p.value, station: r.p.station ?? "USGS",
+                 time: r.p.timestamp ? new Date(r.p.timestamp).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "" }))
 
   if (loading) return <div className="loading">loading ecological data...</div>
 
@@ -219,11 +231,13 @@ export default function App({ visit = 1, onNextVisitor }) {
             <div className={`zone-badge ${zone}`}>{zone} zone</div>
           </div>
           <div style={{marginTop:8}}>
-            <DataRow label="pH"           value={waterQuality?.pH?.value}/>
-            <DataRow label="Dissolved O₂" value={waterQuality?.dissolved_oxygen_mgl?.value} unit="mg/L"/>
-            <DataRow label="Salinity est." value={waterQuality?.salinity_ppt_estimated?.value} unit="ppt"/>
+            {/* Only real readings are shown — never placeholder values. No active
+                USGS Charles River site currently reports pH / DO / salinity. */}
+            {siteReadings.map(r => <DataRow key={r.key} label={r.label} value={r.value} unit={r.unit}/>)}
             <div className="hint" style={{marginTop:4}}>
-              Charles River · USGS live sensors
+              {siteReadings.length
+                ? `${siteReadings[0].station} · ${siteReadings[0].time}`
+                : "Live sensor data coming soon"}
             </div>
           </div>
         </Accordion>
