@@ -37,7 +37,6 @@ function formatRootZone(offset, suffix = "") {
 
 // ── Main App ──────────────────────────────────────────────────
 export default function App({ visit = 1, onNextVisitor }) {
-  const [biopodData, setBiopodData]     = useState(null)
   const [plants, setPlants]             = useState(null) // NWPL data
   const [loading, setLoading]           = useState(true)
   const [salinity, setSalinity]         = useState(DEFAULT_DESIGN.salinity)
@@ -108,11 +107,7 @@ export default function App({ visit = 1, onNextVisitor }) {
   const segments  = dragging ? POD_SEGMENTS_DRAFT : POD_SEGMENTS
 
   useEffect(() => {
-    Promise.all([
-      fetch("/biopod_master.json").then(r => r.json()).catch(() => null),
-      fetch("/nwpl_plants.json").then(r => r.json()).catch(() => null)
-    ]).then(([master, nwpl]) => {
-      setBiopodData(master)
+    fetch("/nwpl_plants.json").then(r => r.json()).catch(() => null).then(nwpl => {
       setPlants(nwpl)
       const first = nwpl?.OBL?.[0] ?? null
       setSelectedPlant(first)
@@ -185,7 +180,6 @@ export default function App({ visit = 1, onNextVisitor }) {
     selectPlant(list[0] ?? plants?.[ind]?.[0] ?? null)
   }
 
-  const waterQuality = biopodData?.water_quality?.parameters || {}
 
   if (loading) return <div className="loading">loading ecological data...</div>
 
@@ -197,7 +191,6 @@ export default function App({ visit = 1, onNextVisitor }) {
 
         <div className="panel-header">
           <h1>Biopod</h1>
-          <div className="site-name">{biopodData?.site_name || "Cambridge, MA"}</div>
         </div>
 
         <div className="toggle-row">
@@ -223,14 +216,6 @@ export default function App({ visit = 1, onNextVisitor }) {
           </div>
           <div style={{marginTop:6}}>
             <div className={`zone-badge ${zone}`}>{zone} zone</div>
-          </div>
-          <div style={{marginTop:8}}>
-            <DataRow label="pH"           value={waterQuality?.pH?.value}/>
-            <DataRow label="Dissolved O₂" value={waterQuality?.dissolved_oxygen_mgl?.value} unit="mg/L"/>
-            <DataRow label="Salinity est." value={waterQuality?.salinity_ppt_estimated?.value} unit="ppt"/>
-            <div style={{fontSize:8,color:"var(--text-muted)",marginTop:3,fontStyle:"italic"}}>
-              Charles River · USGS live sensors
-            </div>
           </div>
         </Accordion>
 
@@ -363,10 +348,6 @@ export default function App({ visit = 1, onNextVisitor }) {
           This page records anonymous interaction data for BIOPOD Co research.
         </div>
         <ShareDialog stage={shareStage} onConfirm={confirmShare} onCancel={() => setShareStage(null)}/>
-
-        <div className="canvas-overlay overlay-caption">
-          site conditions · biotic candidates · material properties → form
-        </div>
 
         <Canvas camera={{position:[0, 1.5 * SCENE_SCALE, 5 * SCENE_SCALE], fov:45, near: 0.01}} style={{background:"var(--bg)"}}>
           <ambientLight intensity={0.9}/>
@@ -545,9 +526,6 @@ export default function App({ visit = 1, onNextVisitor }) {
             <span>G-code</span>
             <span className="density-value">CNC / print</span>
           </button>
-          <div style={{fontSize:8,color:"var(--text-muted)",marginTop:4,fontStyle:"italic"}}>
-            AM fungi richness: {biopodData?.fungal_community?.am_richness?.toFixed?.(1)||"—"} sp.
-          </div>
         </Accordion>
 
       </div>

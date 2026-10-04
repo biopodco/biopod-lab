@@ -97,12 +97,6 @@ body {
   text-transform: uppercase;
 }
 
-.panel-header .site-name {
-  font-size: 9px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
 .panel-right-header {
   font-size: 9px;
   font-weight: 600;
@@ -129,12 +123,6 @@ body {
 }
 
 .overlay-zone    { top: 16px; right: 16px; }
-.overlay-caption {
-  bottom: 30px; right: 16px;
-  font-size: 8px;
-  color: var(--text-muted);
-  letter-spacing: 1px;
-}
 
 /* ── Section ── */
 .section {
@@ -581,7 +569,6 @@ body { touch-action: manipulation; }          /* no double-tap zoom on iPad */
 
 /* Narrow canvas (iPad portrait): stack the bottom overlays */
 @media (max-width: 1000px) {
-  .overlay-caption { display: none; }
   .research-notice { white-space: normal; left: auto; right: 16px; transform: none;
                      width: calc(100% - 150px); text-align: right; bottom: 12px; }
   .share-bar { bottom: 52px; }
