@@ -358,7 +358,7 @@ export const swayUniforms = { uTime: { value: 0 } }
 export const plantMaterial = new THREE.MeshStandardMaterial({
   vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide,
 })
-plantMaterial.onBeforeCompile = (shader) => {
+function addSway(shader) {
   shader.uniforms.uTime = swayUniforms.uTime
   shader.vertexShader = shader.vertexShader
     .replace("#include <common>", "#include <common>\nattribute vec2 aSway;\nuniform float uTime;")
@@ -369,4 +369,23 @@ plantMaterial.onBeforeCompile = (shader) => {
       #endif
       transformed.x += aSway.x * sin(uTime * 1.4 + swayPhase);
       transformed.y += aSway.x * 0.7 * cos(uTime * 1.1 + swayPhase * 1.3);`)
+}
+plantMaterial.onBeforeCompile = addSway
+
+// Field views: one flat material per hue (no vertex colours), same sway.
+const fieldMaterials = new Map()
+export function fieldPlantMaterial(hex) {
+  let m = fieldMaterials.get(hex)
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.22,
+      roughness: 0.8, metalness: 0, side: THREE.DoubleSide })
+    m.onBeforeCompile = addSway
+    fieldMaterials.set(hex, m)
+  }
+  return m
+}
+
+// Move a field material's glow a fraction k of the way toward target (per frame).
+export function easeFieldHeat(material, target, k) {
+  material.emissiveIntensity += (target - material.emissiveIntensity) * k
 }

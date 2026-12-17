@@ -8,7 +8,8 @@ import { UNSUITED_FOR_CUPS } from "./plants/growthForms"
 import { computePod, DEFAULT_DESIGN } from "./pod/computePod"
 import { exportOBJ, exportSVGNet, exportGCode } from "./export/exporters"
 import { WaterPlane, BiopodMesh, Plants, SCENE_SCALE, FrameForAspect } from "./components/Scene"
-import { Accordion, DataRow, MorphSlider } from "./components/ui"
+import { Accordion, DataRow, MorphSlider, ThemeSwitch, Hot, IndicatorLegend } from "./components/ui"
+import { useTheme, setTheme } from "./theme/theme"
 import { PARAM_LABELS } from "./pod/labels"
 import { useAccordion } from "./components/accordion"
 import { StatusDot } from "./lab/StatusDot"
@@ -57,6 +58,9 @@ export default function App({ visit = 1, onNextVisitor }) {
   // While a morphology slider is being dragged the pod is meshed at a lower
   // resolution so dragging stays smooth; full resolution returns on release.
   const [dragging, setDragging]         = useState(false)
+  // Field views: the scene heats while the pointer is over it or a slider moves.
+  const [canvasHover, setCanvasHover]   = useState(false)
+  const { theme, palette, isField }     = useTheme()
   // Research session for this visit (anonymous) and the share flow.
   const [session]                       = useState(() => sessionFor(visit))
   const [shareStage, setShareStage]     = useState(null)
@@ -82,6 +86,7 @@ export default function App({ visit = 1, onNextVisitor }) {
   const changeSaturation = (v) => { rec(r => r.param("saturation", saturation, v)); setSaturation(v) }
   const changeManualCup = (k, v) => { rec(r => r.param(`planter.${k}`, manualCups[k], v)); setManualCups(c => ({...c, [k]: v})) }
   const changeView = (control, from, to, set) => { rec(r => r.param(control, from, to, "view")); set(to) }
+  const changeTheme = (to) => changeView("view.theme", theme, to, setTheme)
   const plantRef = (p) => p && { scientific_name: p.scientific_name, common_name: p.common_name, indicator: p.indicator }
   const selectPlant = (p) => {
     if (p?.scientific_name === selectedPlant?.scientific_name) return
@@ -211,34 +216,33 @@ export default function App({ visit = 1, onNextVisitor }) {
               onChange={e => changeSalinity(Number(e.target.value))}/>
             <div className="slider-labels">
               <span>0 fresh</span>
-              <span className="current">{salinity} ppt</span>
+              <span className="current"><Hot value={salinity}>{salinity} ppt</Hot></span>
               <span>40 coastal</span>
             </div>
           </div>
-          <div style={{marginTop:6}}>
+          <div className="zone-gap">
             <div className={`zone-badge ${zone}`}>{zone} zone</div>
           </div>
         </Accordion>
 
         {/* BIOTIC CANDIDATES */}
         <Accordion id="biotic" title="02 · Biotic candidates" acc={leftAcc}>
-          <div style={{fontSize:9,color:"var(--text-muted)",marginBottom:6}}>
+          <div className="biotic-hint">
             Water affinity sets root-zone depth vs. the waterline
           </div>
 
           {/* Indicator filter */}
-          <div className="toggle-row" style={{marginBottom:6}}>
+          <div className="toggle-row indicator-row">
             {["OBL","FACW","FAC"].map(ind => (
               <button key={ind}
                 className={`toggle-btn ${filterIndicator===ind?"active":""}`}
                 onClick={() => chooseIndicator(ind)} data-track={`button:${ind}`}
-                style={{fontSize:8}}
-              >{ind}</button>
+              ><i className="swatch" data-ind={ind}/>{ind}</button>
             ))}
           </div>
 
           {/* Indicator description */}
-          <div style={{fontSize:8,color:"var(--text-muted)",marginBottom:6,fontStyle:"italic"}}>
+          <div className="indicator-note">
             {affinityFor(filterIndicator).label} — {affinityFor(filterIndicator).note}
           </div>
 
@@ -248,36 +252,18 @@ export default function App({ visit = 1, onNextVisitor }) {
             placeholder={`Search ${plants?.[filterIndicator]?.length||0} species...`}
             value={search}
             onChange={e => setSearch(e.target.value)} data-track="control:search"
-            style={{
-              width:"100%", padding:"4px 8px", fontSize:10,
-              border:"1px solid var(--border)", borderRadius:"var(--radius-sm)",
-              background:"var(--bg-card)", color:"var(--text-primary)",
-              marginBottom:6, boxSizing:"border-box"
-            }}
+            className="species-search"
           />
 
           {/* Plant list */}
-          <div style={{
-            display:"flex", flexDirection:"column", gap:2,
-            maxHeight:160, overflowY:"auto"
-          }}>
+          <div className="plant-list">
             {filteredPlants.map(p => (
               <button key={p.scientific_name}
-                className={selectedPlant?.scientific_name===p.scientific_name ? "selected" : undefined}
+                className={`plant-row ${selectedPlant?.scientific_name===p.scientific_name ? "selected" : ""}`}
                 onClick={() => selectPlant(p)} data-track="plant-list"
-                style={{
-                  background: selectedPlant?.scientific_name===p.scientific_name
-                    ? "var(--dark-marsh)" : "transparent",
-                  border: `1px solid ${
-                    selectedPlant?.scientific_name===p.scientific_name
-                      ? "var(--dark-marsh)" : "var(--border)"}`,
-                  color: selectedPlant?.scientific_name===p.scientific_name
-                    ? "var(--marsh)" : "var(--text-muted)",
-                  padding:"3px 7px", cursor:"pointer", fontSize:9,
-                  textAlign:"left", borderRadius:"var(--radius-sm)"
-                }}
+                title={p.common_name ? `${p.scientific_name} · ${p.common_name}` : p.scientific_name}
               >
-                <span style={{fontStyle:"italic"}}>{p.scientific_name}</span>
+                <span className="sci">{p.scientific_name}</span>
                 {p.common_name && <span className="plant-common"> · {p.common_name}</span>}
               </button>
             ))}
@@ -287,13 +273,14 @@ export default function App({ visit = 1, onNextVisitor }) {
         {/* Selected plant */}
         <Accordion id="plant" title="Selected plant" acc={leftAcc}>
         {!selectedPlant && (
-          <div style={{fontSize:9,color:"var(--text-muted)",fontStyle:"italic"}}>No species selected</div>
+          <div className="empty-note">No species selected</div>
         )}
         {selectedPlant && (
           <div className="species-card">
             <div className="species-name">{selectedPlant.scientific_name}</div>
             <DataRow label="Common name"   value={selectedPlant.common_name}/>
-            <DataRow label="Wetland status" value={selectedPlant.indicator} highlight/>
+            <DataRow label="Wetland status" highlight
+              value={<><i className="swatch" data-ind={selectedPlant.indicator}/>{selectedPlant.indicator}</>}/>
             <DataRow label="Root zone" value={formatRootZone(rootOffset)}
               highlight={rootOffset > 0} warning={rootOffset < 0}/>
             <DataRow label="Growth form" value={growthForm} warning={UNSUITED_FOR_CUPS.has(growthForm)}/>
@@ -308,37 +295,46 @@ export default function App({ visit = 1, onNextVisitor }) {
         )}
         </Accordion>
 
+        <div className="panel-footer">
+          <ThemeSwitch theme={theme} onChange={changeTheme}/>
+          {isField && <div className="research-notice">
+            This page records anonymous interaction data for BIOPOD Co research.
+          </div>}
+        </div>
+
       </div>
 
       {/* ═══ CENTRE CANVAS ═══ */}
-      <div className="canvas-wrapper" data-track="canvas">
-        <div className={`canvas-overlay overlay-zone zone-badge ${zone}`}>{zone} zone</div>
+      <div className="canvas-wrapper" data-track="canvas"
+        onPointerEnter={() => setCanvasHover(true)} onPointerLeave={() => setCanvasHover(false)}>
+        <div className={`canvas-overlay overlay-zone zone-badge ${zone}`}>
+          {zone} zone<span className="zone-ppt"> · {salinity} ppt</span>
+        </div>
 
-        <div className="canvas-overlay" style={{
-          top:16, left:16, background:"rgba(245,240,232,0.96)", textAlign:"center",
-          border:"1px solid var(--border-strong)",
-          borderRadius:"var(--radius-md)", padding:"8px 12px"
-        }}>
-          <div style={{fontSize:7,color:"var(--text-muted)",letterSpacing:1,marginBottom:2}}>BUOYANCY</div>
-          <div style={{fontSize:14,fontWeight:600,color:"var(--dark-marsh)"}}>
-            {buoyancy.percentSubmerged}% submerged
+        <div className="canvas-overlay buoyancy-card">
+          <div className="b-label">Buoyancy</div>
+          <div className="b-value">
+            <Hot value={buoyancy.percentSubmerged}>{buoyancy.percentSubmerged}%</Hot> submerged
           </div>
-          <div style={{fontSize:8,color:"var(--text-muted)"}}>
+          <div className="b-line">
             {Math.round(myceliumDensity(mycelium.density, saturation))} / {buoyancy.waterDensity} kg/m³
           </div>
-          <div style={{fontSize:8,color:"var(--text-muted)"}}>
+          <div className="b-line">
             dry {dryPct}% · saturated {satPct}%
           </div>
           {selectedPlant && (
-            <div style={{fontSize:8,color:"var(--text-accent)",marginTop:3}}>
+            <div className="b-roots" data-ind={selectedPlant.indicator}>
               {selectedPlant.indicator} → roots {formatRootZone(rootOffset, " waterline")}
             </div>
           )}
         </div>
 
-        <div className="canvas-overlay" style={{ bottom: 16, left: 16 }}>
+        <div className="canvas-overlay overlay-status">
           <StatusDot/>
         </div>
+        {isField && <div className="canvas-overlay overlay-legend">
+          <IndicatorLegend current={selectedPlant?.indicator}/>
+        </div>}
 
         <div className="share-bar">
           <button className="share-btn" data-track="button:share" disabled={cooldown > 0 || !!shareStage}
@@ -346,24 +342,26 @@ export default function App({ visit = 1, onNextVisitor }) {
             {cooldown > 0 ? `Share again in ${cooldown} s` : "Share"}
           </button>
         </div>
-        <div className="research-notice">
+        {!isField && <div className="research-notice">
           This page records anonymous interaction data for BIOPOD Co research.
-        </div>
+        </div>}
         <ShareDialog stage={shareStage} onConfirm={confirmShare} onCancel={() => setShareStage(null)}/>
 
         <Canvas camera={{position:[0, 1.5 * SCENE_SCALE, 5 * SCENE_SCALE], fov:45, near: 0.01}} style={{background:"var(--bg)"}}>
           <ambientLight intensity={0.9}/>
           <directionalLight position={[5,8,5]} intensity={1.0}/>
-          <pointLight position={[-3,2,-3]} intensity={0.3} color="#7BBAD4"/>
-          <WaterPlane waterlineY={buoyancy.waterlineY} salinity={salinity}/>
+          <pointLight position={[-3,2,-3]} intensity={0.3} color={palette.fillLight}/>
+          <WaterPlane waterlineY={buoyancy.waterlineY} salinity={salinity} palette={palette}/>
           <BiopodMesh
             rotation={[-Math.PI / 2, 0, 0]}
             geometry={geometry}
             wireframe={wireframe}
+            palette={palette}
           />
           {/* same frame as the pod mesh: pod-local z up → world y up */}
           <group rotation={[-Math.PI / 2, 0, 0]}>
-            {showPlants && <Plants plant={selectedPlant} form={growthForm} cups={cups}/>}
+            {showPlants && <Plants plant={selectedPlant} form={growthForm} cups={cups}
+              palette={palette} heat={canvasHover || dragging}/>}
           </group>
           <FrameForAspect/>
           <OrbitControls enablePan={false} minDistance={2 * SCENE_SCALE} maxDistance={10 * SCENE_SCALE}
@@ -380,22 +378,22 @@ export default function App({ visit = 1, onNextVisitor }) {
         <div className="metrics-grid">
           <div className="metric-card">
             <div className="metric-label">Surface area</div>
-            <div className="metric-value">{surfArea.toFixed(3)}</div>
+            <div className="metric-value"><Hot value={surfArea.toFixed(3)}/></div>
             <div className="metric-unit">m²</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">Volume</div>
-            <div className="metric-value">{(volume * 1000).toFixed(2)}</div>
+            <div className="metric-value"><Hot value={(volume * 1000).toFixed(2)}/></div>
             <div className="metric-unit">L</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">SA:V ratio</div>
-            <div className="metric-value">{(surfArea / volume).toFixed(1)}</div>
+            <div className="metric-value"><Hot value={(surfArea / volume).toFixed(1)}/></div>
             <div className="metric-unit">m⁻¹</div>
           </div>
           <div className="metric-card">
             <div className="metric-label">Total mass</div>
-            <div className="metric-value">{mass.total.toFixed(2)}</div>
+            <div className="metric-value"><Hot value={mass.total.toFixed(2)}/></div>
             <div className="metric-unit">kg</div>
           </div>
         </div>

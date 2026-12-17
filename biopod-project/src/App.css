@@ -13,37 +13,7 @@ html, body {
   padding: 0;
 }
 
-/* ── Brand tokens ── */
-:root {
-  --marsh:        #F5F0E8;
-  --clear-water:  #5BA3E0;
-  --hope:         #F0C820;
-  --new-growth:   #6B8B2A;
-  --dark-marsh:   #1B4A1B;
-  --soft-silt:    #A07850;
-
-  --bg:           var(--marsh);
-  --bg-panel:     #FFFFFF;
-  --bg-card:      #F0EBE0;
-
-  --text-primary:   var(--dark-marsh);
-  --text-secondary: #4A6B4A;
-  /* text colours meet WCAG AA (≥ 4.5:1) on white, card and marsh backgrounds */
-  --text-muted:     #5C6B4E;
-  --text-label:     #4D6B33;
-  --text-accent:    #4E6A1C;   /* green text (values, highlights) */
-  --text-warn:      #86592D;   /* warning text */
-
-  --border:         rgba(27, 74, 27, 0.12);
-  --border-strong:  rgba(27, 74, 27, 0.25);
-
-  --font-ui:    'Inter', sans-serif;
-  --font-serif: 'Playfair Display', serif;
-
-  --radius-sm:   4px;
-  --radius-md:   8px;
-  --radius-pill: 100px;
-}
+/* Tokens live in src/theme/tokens.css */
 
 /* ── Root layout ── */
 body {
@@ -494,7 +464,7 @@ body {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.95);   /* over the 3D scene */
+  background: var(--bg-overlay);   /* over the 3D scene */
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   padding: 3px 8px;
@@ -565,7 +535,7 @@ body {
   white-space: nowrap;
   pointer-events: none;
   /* over the 3D scene: light backing pill */
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--bg-overlay);
   border-radius: var(--radius-pill);
   padding: 2px 8px;
 }
@@ -584,3 +554,38 @@ body { touch-action: manipulation; }          /* no double-tap zoom on iPad */
                      width: calc(100% - 150px); text-align: right; bottom: 12px; }
   .share-bar { bottom: 52px; }
 }
+
+/* ── Classes that replaced inline styles (marsh look unchanged) ── */
+.legend-strip, .zone-ppt, .swatch { display: none; }
+.panel-footer { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.biotic-hint     { font-size: 9px; color: var(--text-muted); margin-bottom: 6px; }
+.indicator-note  { font-size: 8px; color: var(--text-muted); margin-bottom: 6px; font-style: italic; }
+.indicator-row   { margin-bottom: 6px; }
+.indicator-row .toggle-btn { font-size: 8px; }
+.species-search {
+  width: 100%; padding: 4px 8px; font-size: 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-card); color: var(--text-primary);
+  margin-bottom: 6px; box-sizing: border-box; font-family: var(--font-ui);
+}
+.plant-list { display: flex; flex-direction: column; gap: 2px; max-height: 160px; overflow-y: auto; }
+.plant-row {
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  padding: 3px 7px; cursor: pointer; font-size: 9px; text-align: left;
+  border-radius: var(--radius-sm); font-family: var(--font-ui);
+}
+.plant-row.selected { background: var(--dark-marsh); border-color: var(--dark-marsh); color: var(--marsh); }
+.plant-row .sci { font-style: italic; }
+.empty-note { font-size: 9px; color: var(--text-muted); font-style: italic; }
+.zone-gap { margin-top: 6px; }
+
+.buoyancy-card {
+  top: 16px; left: 16px; background: rgba(245, 240, 232, 0.96); text-align: center;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 8px 12px;
+}
+.buoyancy-card .b-label { font-size: 7px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 2px; text-transform: uppercase; }
+.buoyancy-card .b-value { font-size: 14px; font-weight: 600; color: var(--dark-marsh); }
+.buoyancy-card .b-line  { font-size: 8px; color: var(--text-muted); }
+.buoyancy-card .b-roots { font-size: 8px; color: var(--text-accent); margin-top: 3px; }
+.overlay-status { bottom: 16px; left: 16px; }
+.theme-switch .toggle-btn { font-size: 8px; }

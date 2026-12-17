@@ -1,7 +1,7 @@
 import { useRef, useMemo, useEffect, useLayoutEffect } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
-import { PLANT_CONFIG, buildPlantCluster, plantMaterial, swayUniforms } from "../plants/buildPlants"
+import { PLANT_CONFIG, buildPlantCluster, plantMaterial, fieldPlantMaterial, easeFieldHeat, swayUniforms } from "../plants/buildPlants"
 import { POD_SIZE } from "../geometry/pod"
 
 // Camera, zoom limits and water were tuned for a 1.8 m pod; scale them to the
@@ -9,9 +9,13 @@ import { POD_SIZE } from "../geometry/pod"
 export const SCENE_SCALE = POD_SIZE.width / 1.8
 
 // ── Water plane ───────────────────────────────────────────────
-export function WaterPlane({ waterlineY, salinity }) {
+// Field views: water is a dark (or paper) sheet that dims what is under it,
+// with a thin grid on top so the waterline reads without a colour.
+export function WaterPlane({ waterlineY, salinity, palette }) {
   const meshRef = useRef()
-  const color = salinity < 0.5 ? "#7BBAD4" : salinity < 15 ? "#5BA3C0" : "#3A7A9A"
+  const field = palette?.family === "field"
+  const color = field ? palette.water
+    : salinity < 0.5 ? "#7BBAD4" : salinity < 15 ? "#5BA3C0" : "#3A7A9A"
   useFrame(({ clock }) => {
     if (!meshRef.current) return
     const t = clock.getElapsedTime()
@@ -25,13 +29,28 @@ export function WaterPlane({ waterlineY, salinity }) {
   return (
     <mesh ref={meshRef} rotation={[-Math.PI/2,0,0]} position={[0,waterlineY,0]}>
       <planeGeometry args={[24 * SCENE_SCALE, 24 * SCENE_SCALE, 40, 40]}/>
-      <meshStandardMaterial color={color} transparent opacity={0.55} roughness={0.1}/>
+      {field
+        ? <meshBasicMaterial color={color} transparent opacity={0.72} depthWrite={false}/>
+        : <meshStandardMaterial color={color} transparent opacity={0.55} roughness={0.1}/>}
+      {field && <WaterGrid color={palette.waterGrid}/>}
+    </mesh>
+  )
+}
+
+// Grid lines drawn from the parent plane's (animated) geometry.
+function WaterGrid({ color }) {
+  const ref = useRef()
+  useLayoutEffect(() => { if (ref.current) ref.current.geometry = ref.current.parent.geometry })
+  return (
+    <mesh ref={ref} position={[0, 0, 0.001]}>
+      <meshBasicMaterial color={color} wireframe transparent opacity={0.8} depthWrite={false}/>
     </mesh>
   )
 }
 
 // ── Biopod mesh ───────────────────────────────────────────────
-export function BiopodMesh({ geometry, wireframe }) {
+export function BiopodMesh({ geometry, wireframe, palette }) {
+  const field = palette?.family === "field"
   const meshRef  = useRef()
   const clockRef = useRef(0)
 
@@ -48,19 +67,25 @@ export function BiopodMesh({ geometry, wireframe }) {
       rotation={[-Math.PI / 2, 0, 0]}
     >
       <meshStandardMaterial
-        color="#5B7A3A" wireframe={wireframe}
-        roughness={0.6} metalness={0.05}
-        transparent={!wireframe} opacity={wireframe ? 1 : 0.88}
+        color={palette?.pod ?? "#5B7A3A"} wireframe={wireframe}
+        roughness={field ? 0.85 : 0.6} metalness={0.05}
+        transparent={field || !wireframe} opacity={field ? 0.9 : wireframe ? 1 : 0.88}
         side={THREE.DoubleSide}
       />
     </mesh>
   )
 }
 
+// Emissive level of field-view plants at rest and while hot; tau sets the
+// fade (≈ 95% of the way after 3·tau ≈ 400 ms).
+const FIELD_HEAT = { rest: 0.22, hot: 0.75, tau: 0.13 }
+
 // ── Plants ────────────────────────────────────────────────────
 // One cluster geometry per species, instanced once per planter cup and seated
 // on the cup floor. Instances face away from the pod centre (vines drape outward).
-export function Plants({ plant, form, cups }) {
+// Field views: plants take their wetland-status hue (the only colour in the
+// scene) and heat up while `heat` is on, fading back over ~400 ms.
+export function Plants({ plant, form, cups, palette, heat = false }) {
   const meshRef = useRef()
   const count  = cups.length
   // rounded to mm so tiny waterline changes don't rebuild the plant geometry
@@ -85,10 +110,20 @@ export function Plants({ plant, form, cups }) {
     mesh.computeBoundingSphere()
   }, [cups, geometry])
 
-  useFrame(({ clock }) => { swayUniforms.uTime.value = clock.getElapsedTime() })
+  const hue = palette?.family === "field" ? palette.indicator[plant?.indicator] || palette.indicator.FACW : null
+  const material = hue ? fieldPlantMaterial(hue) : plantMaterial
+  const reduceMotion = useMemo(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, [])
+
+  useFrame(({ clock }, delta) => {
+    swayUniforms.uTime.value = clock.getElapsedTime()
+    if (!hue) return
+    const target = heat ? FIELD_HEAT.hot : FIELD_HEAT.rest
+    const k = reduceMotion ? 1 : 1 - Math.exp(-delta / FIELD_HEAT.tau)
+    easeFieldHeat(material, target, k)
+  })
 
   if (!count) return null
-  return <instancedMesh key={count} ref={meshRef} args={[geometry, plantMaterial, count]} frustumCulled={false}/>
+  return <instancedMesh key={`${count}-${material.uuid}`} ref={meshRef} args={[geometry, material, count]} frustumCulled={false}/>
 }
 
 // Keep the pod in frame on narrow (portrait) canvases: the default camera is

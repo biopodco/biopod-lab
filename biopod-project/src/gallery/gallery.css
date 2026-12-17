@@ -2,7 +2,7 @@
 .gallery-page {
   position: fixed; inset: 0;
   overflow-y: auto;
-  background: #FFFFFF;
+  background: var(--bg-panel);
   color: var(--dark-marsh);
   font-family: var(--font-ui);
   padding: 0 clamp(20px, 4vw, 72px) 72px;
@@ -58,7 +58,7 @@
 
 .annotation {
   position: absolute; left: 0; bottom: 0; z-index: 2;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--bg-overlay);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
@@ -82,13 +82,13 @@
   position: relative;
   display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
   width: min(1100px, 100%); max-height: calc(100vh - 48px);
-  background: #FFFFFF;
+  background: var(--bg-panel);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 20px 60px rgba(27, 74, 27, 0.12);
   overflow: hidden;
 }
-.detail-view { aspect-ratio: 1 / 1; max-height: calc(100vh - 48px); background: #FFFFFF; }
+.detail-view { aspect-ratio: 1 / 1; max-height: calc(100vh - 48px); background: var(--bg-panel); }
 .detail-info { padding: 28px 28px 24px; overflow-y: auto; font-size: 11px; }
 .detail-number { font-family: var(--font-serif); font-size: 30px; margin-bottom: 16px; }
 .detail-heading { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-label); margin: 16px 0 4px; }
@@ -108,7 +108,7 @@
   position: relative; z-index: 3;
   display: flex; flex-direction: column; gap: 8px;
   width: 280px; margin: 0 0 32px;
-  padding: 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: #FFF;
+  padding: 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-panel);
 }
 .admin-card input { font-family: var(--font-ui); font-size: 12px; padding: 7px 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
 .admin-card .toggle-btn { padding: 8px 0; }
@@ -127,7 +127,7 @@
   position: absolute; top: 4px; right: 0; z-index: 2;
   display: flex; gap: 4px; align-items: center; font-size: 9px; color: var(--text-secondary);
 }
-.cell-delete .toggle-btn { flex: 0 0 auto; padding: 3px 10px; background: #FFF; }
+.cell-delete .toggle-btn { flex: 0 0 auto; padding: 3px 10px; background: var(--bg-panel); }
 .cell-delete .toggle-btn.active { background: var(--dark-marsh); }
 
 .sessions { position: relative; z-index: 3; }
@@ -168,3 +168,7 @@
 .gallery-page.kiosk::-webkit-scrollbar { display: none; }
 .gallery-page.hide-cursor, .gallery-page.hide-cursor * { cursor: none !important; }
 .kiosk-status { position: fixed; right: 14px; bottom: 12px; z-index: 4; opacity: 0.55; }
+
+/* Theme switch in the header */
+.gallery-meta .theme-switch .section-title { display: none; }
+.gallery-meta .theme-switch .toggle-btn { flex: 0 0 auto; padding: 4px 10px; }

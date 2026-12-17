@@ -1,0 +1,146 @@
+/* ═══════════════════════════════════════════════════════════════
+   TOKENS · every colour, font and rule weight for all three views.
+   Canvas / WebGL code reads these at runtime (src/theme/theme.js,
+   readTheme), so the palette changes here alone.
+   See DESIGN.md for the rules behind the field values.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Marsh (original view) ── */
+:root {
+  --marsh:        #F5F0E8;
+  --clear-water:  #5BA3E0;
+  --hope:         #F0C820;
+  --new-growth:   #6B8B2A;
+  --dark-marsh:   #1B4A1B;
+  --soft-silt:    #A07850;
+
+  --bg:           var(--marsh);
+  --bg-panel:     #FFFFFF;
+  --bg-card:      #F0EBE0;
+  --bg-overlay:   rgba(255, 255, 255, 0.95);
+
+  --text-primary:   var(--dark-marsh);
+  --text-secondary: #4A6B4A;
+  /* text colours meet WCAG AA (≥ 4.5:1) on white, card and marsh backgrounds */
+  --text-muted:     #5C6B4E;
+  --text-label:     #4D6B33;
+  --text-accent:    #4E6A1C;   /* green text (values, highlights) */
+  --text-warn:      #86592D;   /* warning text */
+
+  --border:         rgba(27, 74, 27, 0.12);
+  --border-strong:  rgba(27, 74, 27, 0.25);
+
+  --font-ui:    'Inter', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-pill: 100px;
+
+  /* 3D scene */
+  --scene-pod:        #5B7A3A;
+  --scene-fill-light: #7BBAD4;
+}
+
+/* ── Field family: shared by the dark (field) and light (paper) views ── */
+:root[data-family="field"] {
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono:  'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --font-ui:    var(--font-mono);
+
+  --label-size:    10.5px;
+  --label-track:   0.2em;
+  --caption-size:  9.5px;
+  --caption-track: 0.12em;
+
+  --radius-sm:   0;
+  --radius-md:   0;
+  --radius-pill: 0;
+
+  --panel-width: 264px;
+  --heat-ms:     1400ms;   /* how long a changed value stays hot */
+}
+
+/* ── Field (dark) ── */
+:root[data-theme="field"] {
+  --bg:       #000000;
+  --text:     #EDEDED;
+  --muted:    #8C8C8C;
+  --rule:     #6B6B6B;
+  --outline:  #9A9A9A;
+
+  --green:    #3AE09A;
+  --pink:     #CA1E83;
+  --orange:   #FF6B1A;
+  --blue:     #324EF3;
+  --teal:     #28FFFE;
+  --violet:   #D293FD;
+
+  /* emphasis: yellow ink on dark ground */
+  --hl-ink:   #F4FF3D;
+  --hl-bg:    transparent;
+  /* filled (active) controls */
+  --fill:     #EDEDED;
+  --on-fill:  #000000;
+
+  /* wetland indicator → hue (wettest is coolest, a thermal ramp) */
+  --ind-obl:  var(--teal);
+  --ind-facw: var(--green);
+  --ind-fac:  var(--orange);
+
+  --scene-pod:        #9A9A9A;
+  --scene-water:      #000000;
+  --scene-water-grid: #4A4A4A;
+  --scene-fill-light: #FFFFFF;
+}
+
+/* ── Paper (light) ──
+   Same structure; hues darkened to hold contrast on a light ground
+   (closest pair under protanopia ΔE 14.9). Yellow becomes a marker
+   behind black text, since yellow ink is unreadable on paper. */
+:root[data-theme="paper"] {
+  --bg:       #F2F1EC;
+  --text:     #0E0E0E;
+  --muted:    #5E5E5B;
+  --rule:     #B3B3AE;
+  --outline:  #8A8A86;
+
+  --green:    #13874F;
+  --pink:     #A8176B;
+  --orange:   #C4470A;
+  --blue:     #2338C8;
+  --teal:     #007F86;
+  --violet:   #7A3FB8;
+
+  --hl-ink:   #0E0E0E;
+  --hl-bg:    #F4FF3D;
+  --fill:     #0E0E0E;
+  --on-fill:  #F2F1EC;
+
+  --ind-obl:  var(--teal);
+  --ind-facw: var(--green);
+  --ind-fac:  var(--orange);
+
+  --scene-pod:        #A3A39E;
+  --scene-water:      #F2F1EC;
+  --scene-water-grid: #B3B3AE;
+  --scene-fill-light: #FFFFFF;
+}
+
+/* Existing token names, remapped so untouched rules still read correctly. */
+:root[data-family="field"] {
+  --bg-panel:       var(--bg);
+  --bg-card:        transparent;
+  --bg-overlay:     var(--bg);
+  --text-primary:   var(--text);
+  --text-secondary: var(--text);
+  --text-muted:     var(--muted);
+  --text-label:     var(--muted);
+  --text-accent:    var(--text);
+  --text-warn:      var(--hl-ink);
+  --border:         var(--rule);
+  --border-strong:  var(--outline);
+  --dark-marsh:     var(--fill);
+  --marsh:          var(--on-fill);
+  --new-growth:     var(--text);
+}

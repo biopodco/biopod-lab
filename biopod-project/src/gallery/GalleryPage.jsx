@@ -6,6 +6,8 @@ import { PARAM_LABELS } from "../pod/labels"
 import { designOf, numberLabel } from "./entries"
 import { MYCELIUM } from "../physics/buoyancy"
 import { StatusDot } from "../lab/StatusDot"
+import { ThemeSwitch } from "../components/ui"
+import { useTheme, setTheme } from "../theme/theme"
 import { useGalleryEntries } from "./useGalleryEntries"
 import { PodScene } from "./PodScene"
 import { useAdmin } from "./admin/useAdmin"
@@ -66,7 +68,7 @@ function Cell({ entry, index, active, onActivate, onOpen, onDelete }) {
         <View className="cell-view" visible={onScreen}>
           <PerspectiveCamera makeDefault position={CAMERA_POSITION} fov={32}
             onUpdate={c => c.lookAt(...CAMERA_TARGET)}/>
-          <PodScene pod={pod} plant={design.plant} active={onScreen} seed={index}/>
+          <PodScene pod={pod} plant={design.plant} active={onScreen} seed={index} heat={active}/>
         </View>
       )}
       {active && <Annotation entry={entry}/>}
@@ -114,7 +116,7 @@ function DetailCard({ entry, onClose }) {
         <button className="detail-close" onClick={onClose} aria-label="Close">×</button>
         <div className="detail-view">
           <Canvas camera={{ position: [0, 0.58, 1.4], fov: 36 }} gl={{ alpha: true }}>
-            <PodScene pod={pod} plant={design.plant}/>
+            <PodScene pod={pod} plant={design.plant} heat/>
             <OrbitControls target={CAMERA_TARGET} enablePan={false} minDistance={0.35} maxDistance={2}/>
           </Canvas>
         </div>
@@ -145,6 +147,7 @@ export default function GalleryPage() {
   const kiosk = params.has("kiosk")
   const adminMode = params.has("admin")
   const { entries, loaded, error, setServer } = useGalleryEntries()
+  const { theme } = useTheme()
   const auth = useAdmin()
   const isAdmin = adminMode && auth.state === "admin"
   const [tab, setTab] = useState("gallery")
@@ -161,11 +164,12 @@ export default function GalleryPage() {
     <div className={`gallery-page ${kiosk ? "kiosk" : ""}`} ref={scroller}>
       {!kiosk && (
         <header className="gallery-header">
-          <div className="gallery-title">BIOPOD Lab · Gallery</div>
+          <div className="gallery-title">BIOPOD Lab<span className="gallery-title-sep"> · </span><span className="gallery-title-name">Gallery</span></div>
           <div className="gallery-meta">
             <span>{entries.length} pod{entries.length === 1 ? "" : "s"}</span>
             <StatusDot/>
             <a href="/">Configurator →</a>
+            <ThemeSwitch theme={theme} onChange={setTheme}/>
           </div>
         </header>
       )}

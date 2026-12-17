@@ -1,0 +1,377 @@
+/* ═══════════════════════════════════════════════════════════════
+   FIELD VIEWS (data-theme = field | paper)
+   Structure shared by both; colours come from tokens.css.
+   Rules: DESIGN.md. Short version: grey is structure, hue is evidence,
+   yellow is "look here now". Square corners, 1px rules, no shadows,
+   no blur. Mono labels are always uppercase; serif is never uppercase.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root[data-family="field"] body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Type roles ── */
+:root[data-family="field"] :is(
+  .section-title, .accordion-header, .toggle-btn, .density-btn, .zone-badge,
+  .slider-labels, .data-row .label, .morph-label, .metric-label, .metric-unit,
+  .status-dot, .share-btn, .share-label, .legend-strip, .b-label, .b-line, .b-roots,
+  .draft-labels, .planter-note, .research-notice, .loading, .biotic-hint,
+  .gallery-title, .gallery-meta, .cell-number, .annotation-number, .detail-heading,
+  .detail-row span:first-child, .admin-label, .sessions-table th, .species-search
+) {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* Label: 10.5px, 0.2em */
+:root[data-family="field"] :is(.section-title, .accordion-header, .toggle-btn, .share-btn,
+  .zone-badge, .share-label, .gallery-title, .detail-heading, .admin-label) {
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  color: var(--muted);
+}
+/* Caption: 9.5px, tighter */
+:root[data-family="field"] :is(.slider-labels, .data-row .label, .morph-label, .metric-label,
+  .metric-unit, .status-dot, .legend-strip, .b-label, .b-line, .b-roots, .draft-labels,
+  .planter-note, .research-notice, .biotic-hint, .gallery-meta, .cell-number,
+  .annotation-number, .detail-row span:first-child, .sessions-table th, .density-btn) {
+  font-size: var(--caption-size);
+  letter-spacing: var(--caption-track);
+}
+
+/* Statement serif: values, names, titles. Sentence case, weight 300. */
+:root[data-family="field"] :is(.data-row .value, .morph-value, .metric-value, .b-value,
+  .species-name, .plant-row, .indicator-note, .morph-desc, .share-text, .share-number,
+  .share-sub, .detail-number, .detail-row span:last-child, .annotation, .empty-note,
+  .gallery-empty, .density-value) {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ── Layout and chrome ── */
+:root[data-family="field"] :is(.panel, .panel-right) {
+  width: var(--panel-width);
+  background: var(--bg);
+  padding: 20px 18px 16px;
+  gap: 0;
+  scrollbar-color: var(--rule) transparent;
+}
+:root[data-family="field"] .panel { border-right: 1px solid var(--rule); }
+:root[data-family="field"] .panel-right { border-left: 1px solid var(--rule); }
+
+:root[data-family="field"] .panel-header { text-align: left; padding-bottom: 14px; }
+:root[data-family="field"] .panel-header h1 {
+  font-family: var(--font-serif); font-weight: 300; font-size: 34px;
+  letter-spacing: -0.01em; text-transform: none; color: var(--text); line-height: 1;
+}
+:root[data-family="field"] .panel-right-header {
+  text-align: left; font-family: var(--font-serif); font-weight: 300; font-size: 24px;
+  letter-spacing: 0; text-transform: none; color: var(--text);
+  border-bottom: 1px solid var(--rule); padding-bottom: 12px; line-height: 1.1;
+}
+
+:root[data-family="field"] .section {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 0;
+}
+:root[data-family="field"] .accordion.open { padding-bottom: 14px; }
+:root[data-family="field"] .accordion-header { padding: 2px 0; margin-bottom: 0; }
+:root[data-family="field"] .accordion.open .accordion-header { margin-bottom: 10px; }
+:root[data-family="field"] .accordion-header:hover,
+:root[data-family="field"] .accordion.open .accordion-header { color: var(--text); }
+:root[data-family="field"] .accordion-caret { color: var(--muted); font-size: 9px; }
+
+:root[data-family="field"] .panel > .toggle-row { padding: 0 0 12px; border-bottom: 1px solid var(--rule); }
+
+:root[data-family="field"] .panel-footer { padding-top: 14px; gap: 10px; }
+:root[data-family="field"] .panel-footer .research-notice {
+  position: static; transform: none; white-space: normal; background: none;
+  padding: 0; color: var(--muted); line-height: 1.5;
+}
+
+/* ── Buttons: outlined boxes, active = filled ── */
+:root[data-family="field"] .toggle-row { gap: 4px; }
+:root[data-family="field"] .toggle-btn {
+  border: 1px solid var(--rule); border-radius: 0;
+  background: transparent; color: var(--muted); padding: 7px 0 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: color 120ms, background 120ms;
+}
+:root[data-family="field"] .toggle-btn:hover { color: var(--text); border-color: var(--rule); }
+:root[data-family="field"] .toggle-btn.active {
+  background: var(--fill); border-color: var(--fill); color: var(--on-fill); position: relative;
+}
+:root[data-family="field"] :is(button, input):focus-visible {
+  outline: 1px solid var(--hl-ink); outline-offset: 2px;
+}
+:root[data-theme="paper"] :is(button, input):focus-visible { outline-color: var(--text); }
+
+/* Hue swatch: a small square, the only place a category colour appears in UI */
+:root[data-family="field"] .swatch {
+  display: inline-block; width: 7px; height: 7px; flex: none;
+  background: var(--sw); margin-right: 6px; vertical-align: 1px;
+}
+:root[data-family="field"] .toggle-btn .swatch { margin-right: 0; }
+:root[data-family="field"] [data-ind="OBL"]  { --sw: var(--ind-obl); }
+:root[data-family="field"] [data-ind="FACW"] { --sw: var(--ind-facw); }
+:root[data-family="field"] [data-ind="FAC"]  { --sw: var(--ind-fac); }
+:root[data-family="field"] .toggle-btn.active .swatch { outline: 1px solid var(--bg); }
+
+/* ── Biotic candidates ── */
+:root[data-family="field"] .biotic-hint { color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+:root[data-family="field"] .indicator-row { margin-bottom: 8px; }
+:root[data-family="field"] .indicator-note {
+  font-size: 12.5px; color: var(--muted); font-style: italic; line-height: 1.35; margin-bottom: 10px;
+}
+:root[data-family="field"] .species-search {
+  background: transparent; border: 1px solid var(--rule); border-radius: 0;
+  color: var(--text); padding: 7px 8px 6px; font-size: var(--caption-size);
+  letter-spacing: var(--caption-track); margin-bottom: 8px; outline: none;
+}
+:root[data-family="field"] .species-search::placeholder { color: var(--muted); }
+:root[data-family="field"] .species-search:focus { border-color: var(--outline); }
+
+:root[data-family="field"] .plant-list { gap: 0; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+:root[data-family="field"] .plant-row {
+  border: none; border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+  border-radius: 0; padding: 5px 0 4px; font-size: 13px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; line-height: 1.25;
+}
+:root[data-family="field"] .plant-row .plant-common { display: none; }   /* full name in the tooltip */
+:root[data-family="field"] .plant-row:hover { color: var(--text); }
+:root[data-family="field"] .plant-row.selected {
+  background: transparent; border-color: color-mix(in srgb, var(--rule) 45%, transparent);
+  color: var(--hl-ink);
+}
+:root[data-family="field"] .plant-row.selected .sci { background: var(--hl-bg); }
+
+/* Selected plant: no card, just rows */
+:root[data-family="field"] .species-card { background: none; border: none; padding: 0; }
+:root[data-family="field"] .species-card .species-name {
+  text-align: left; font-size: 22px; font-style: italic; color: var(--text);
+  margin-bottom: 8px; line-height: 1.1;
+}
+:root[data-family="field"] .empty-note { font-size: 13px; color: var(--muted); }
+
+/* ── Data rows: mono label, serif value ── */
+:root[data-family="field"] .data-row {
+  padding: 4px 0 3px; align-items: baseline;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+}
+:root[data-family="field"] .data-row:last-child { border-bottom: none; }
+:root[data-family="field"] .data-row .label { color: var(--muted); }
+:root[data-family="field"] .data-row .value {
+  font-size: 14px; color: var(--text); text-align: right; display: inline-flex; align-items: baseline;
+}
+:root[data-family="field"] .data-row .value .swatch { align-self: center; }
+:root[data-family="field"] .data-row .value.highlight { color: var(--text); font-weight: 300; }
+:root[data-family="field"] .data-row .value.warning { color: var(--hl-ink); background: var(--hl-bg); padding: 0 2px; }
+
+:root[data-family="field"] .planter-note {
+  font-style: normal; color: var(--text); line-height: 1.5;
+  border-left: 2px solid var(--hl-bg); padding-left: 8px; margin-top: 8px;
+}
+:root[data-theme="field"] .planter-note { border-left-color: var(--hl-ink); }
+
+/* ── Zone badge: outlined, salinity alongside ── */
+:root[data-family="field"] .zone-badge {
+  background: var(--bg) !important; color: var(--text) !important;
+  border: 1px solid var(--rule); border-radius: 0; padding: 6px 9px 5px; font-weight: 400;
+}
+:root[data-family="field"] .zone-ppt { display: inline; color: var(--muted); }
+
+/* ── Sliders: hairline track, square thumb ── */
+:root[data-family="field"] input[type="range"] {
+  -webkit-appearance: none; appearance: none; background: transparent;
+  height: 16px; margin: 2px 0; cursor: pointer;
+}
+:root[data-family="field"] input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--rule); }
+:root[data-family="field"] input[type="range"]::-moz-range-track { height: 1px; background: var(--rule); }
+:root[data-family="field"] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 9px; height: 9px; margin-top: -4px;
+  background: var(--text); border: none; border-radius: 0;
+}
+:root[data-family="field"] input[type="range"]::-moz-range-thumb {
+  width: 9px; height: 9px; background: var(--text); border: none; border-radius: 0;
+}
+:root[data-family="field"] input[type="range"]:hover::-webkit-slider-thumb,
+:root[data-family="field"] input[type="range"]:active::-webkit-slider-thumb { background: var(--hl-ink); outline: 1px solid var(--hl-bg); }
+:root[data-family="field"] input[type="range"]:hover::-moz-range-thumb,
+:root[data-family="field"] input[type="range"]:active::-moz-range-thumb { background: var(--hl-ink); }
+:root[data-theme="paper"] input[type="range"]:hover::-webkit-slider-thumb { background: var(--text); outline: 3px solid var(--hl-bg); }
+:root[data-family="field"] input[type="range"]:disabled { cursor: default; opacity: 1; }
+:root[data-family="field"] input[type="range"]:disabled::-webkit-slider-runnable-track {
+  background: none; border-top: 1px dashed var(--rule); height: 0;
+}
+:root[data-family="field"] input[type="range"]:disabled::-webkit-slider-thumb {
+  background: var(--bg); outline: 1px solid var(--outline); margin-top: -5px;
+}
+:root[data-family="field"] .slider-labels { color: var(--muted); }
+:root[data-family="field"] .slider-labels .current { color: var(--text); font-weight: 400; }
+
+/* ── Morphology rows ── */
+:root[data-family="field"] .morph-row {
+  gap: 2px; padding: 8px 0 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+}
+:root[data-family="field"] .morph-label { color: var(--muted); }
+:root[data-family="field"] .morph-value { font-size: 15px; color: var(--text); }
+:root[data-family="field"] .morph-desc { font-size: 11.5px; font-style: italic; color: var(--muted); line-height: 1.3; }
+:root[data-family="field"] .morph-row.disabled .morph-value { color: var(--muted); }
+
+/* ── Metrics: a ruled 2×2 grid, no cards ── */
+:root[data-family="field"] .metrics-grid {
+  gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 0;
+}
+:root[data-family="field"] .metric-card {
+  background: none; border: none; border-radius: 0; text-align: left; padding: 10px 0 9px;
+}
+:root[data-family="field"] .metric-card:nth-child(odd) { border-right: 1px solid var(--rule); padding-right: 10px; }
+:root[data-family="field"] .metric-card:nth-child(even) { padding-left: 12px; }
+:root[data-family="field"] .metric-card:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+:root[data-family="field"] .metric-card .metric-label { color: var(--muted); margin-bottom: 4px; }
+:root[data-family="field"] .metric-card .metric-value { font-size: 26px; color: var(--text); font-weight: 300; line-height: 1; }
+:root[data-family="field"] .metric-card .metric-unit { color: var(--muted); margin-top: 4px; text-transform: none; }
+
+/* ── Mycelium density selector ── */
+:root[data-family="field"] .density-row { gap: 0; }
+:root[data-family="field"] .density-btn {
+  border: 1px solid var(--rule); border-radius: 0; margin-left: -1px; color: var(--muted);
+  padding: 7px 2px 6px; background: transparent;
+}
+:root[data-family="field"] .density-row .density-btn:first-child { margin-left: 0; }
+:root[data-family="field"] .density-btn:hover { color: var(--text); border-color: var(--rule); }
+:root[data-family="field"] .density-btn.active { background: var(--fill); border-color: var(--fill); color: var(--on-fill); position: relative; }
+:root[data-family="field"] .density-btn .density-value { font-size: 12px; color: inherit; font-weight: 300; text-transform: none; }
+:root[data-family="field"] .density-btn:not(.density-row .density-btn) { margin-left: 0; margin-bottom: -1px !important; }
+
+/* Draft diagram: grey structure, the waterline is a hairline */
+:root[data-family="field"] .draft-indicator { background: none; border: 1px solid var(--rule); border-radius: 0; height: 34px; margin-top: 10px; }
+:root[data-family="field"] .draft-pod { border: 1px solid var(--outline); width: 24px; height: 24px; }
+:root[data-family="field"] .draft-waterline { background: var(--text); height: 1px; opacity: 1; }
+:root[data-family="field"] .draft-water-fill {
+  background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 6px);
+  opacity: 0.6;
+}
+:root[data-family="field"] .draft-labels { color: var(--muted); margin-top: 5px; }
+
+/* ── Canvas overlays ── */
+:root[data-family="field"] .buoyancy-card {
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 0;
+  text-align: left; padding: 10px 12px 9px; min-width: 190px;
+}
+:root[data-family="field"] .buoyancy-card .b-label { color: var(--muted); margin-bottom: 6px; }
+:root[data-family="field"] .buoyancy-card .b-value {
+  font-size: 15px; color: var(--muted); font-weight: 300; margin-bottom: 6px; font-style: italic;
+}
+:root[data-family="field"] .buoyancy-card .b-value > span {
+  font-size: 40px; color: var(--hl-ink); background: var(--hl-bg); font-style: normal; line-height: 1;
+  margin-right: 4px; padding: 0 2px;
+}
+:root[data-family="field"] .buoyancy-card .b-line { color: var(--muted); line-height: 1.6; }
+:root[data-family="field"] .buoyancy-card .b-roots {
+  color: var(--text); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule);
+  display: flex; align-items: center; line-height: 1.4;
+}
+:root[data-family="field"] .buoyancy-card .b-roots::before {
+  content: ""; width: 7px; height: 7px; background: var(--sw); margin-right: 7px; flex: none;
+}
+
+:root[data-family="field"] .overlay-status { left: auto; right: 16px; }
+:root[data-family="field"] .overlay-legend { bottom: 16px; left: 16px; }
+
+:root[data-family="field"] .legend-strip {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--bg); border: 1px solid var(--rule); padding: 6px 10px 5px; color: var(--text);
+}
+:root[data-family="field"] .legend-prefix { color: var(--muted); }
+:root[data-family="field"] .legend-item { display: inline-flex; align-items: center; }
+:root[data-family="field"] .legend-item.current { color: var(--hl-ink); background: var(--hl-bg); padding: 0 3px; margin: 0 -3px; }
+
+:root[data-family="field"] .status-dot {
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 0; color: var(--muted); padding: 5px 9px 4px;
+}
+:root[data-family="field"] .status-dot .dot { border-radius: 0; width: 7px; height: 7px; background: none; }
+:root[data-family="field"] .status-dot.online .dot { background: var(--text); }
+:root[data-family="field"] .status-dot.saving .dot { background: var(--hl-ink); outline: 1px solid var(--text); outline-width: 0; }
+:root[data-theme="paper"] .status-dot.saving .dot { background: var(--hl-bg); outline-width: 1px; }
+:root[data-family="field"] .status-dot.queued .dot { border: 1px dashed var(--text); }   /* dashed = uncertain */
+:root[data-family="field"] .status-dot.local  .dot { border: 1px dashed var(--outline); }
+
+/* ── Share ── */
+:root[data-family="field"] .share-bar { bottom: 16px; }
+:root[data-family="field"] .share-btn {
+  background: var(--bg); color: var(--text); border: 1px solid var(--text); border-radius: 0;
+  box-shadow: none; padding: 11px 30px 10px;
+}
+:root[data-family="field"] .share-btn:hover:not(:disabled) { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+:root[data-family="field"] .share-btn:disabled {
+  background: var(--bg); color: var(--muted); border: 1px dashed var(--rule); letter-spacing: var(--caption-track);
+}
+:root[data-family="field"] .share-backdrop { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: none; }
+:root[data-family="field"] .share-card {
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; text-align: left; padding: 24px 24px 20px;
+}
+:root[data-family="field"] .share-text { font-size: 19px; line-height: 1.35; color: var(--text); }
+:root[data-family="field"] .share-number { font-size: 34px; color: var(--hl-ink); background: var(--hl-bg); display: inline-block; padding: 0 3px; }
+:root[data-family="field"] .share-sub { font-size: 14px; color: var(--muted); }
+:root[data-family="field"] .share-actions { gap: 4px; }
+
+/* ── Loading ── */
+:root[data-family="field"] .loading { background: var(--bg); color: var(--muted); font-size: var(--label-size); letter-spacing: var(--label-track); }
+
+/* ── Heat: a changed value glows, then cools ── */
+@keyframes field-heat {
+  from { color: var(--hl-ink); background-color: var(--hl-bg); }
+}
+:root[data-family="field"] .hot { animation: field-heat var(--heat-ms) cubic-bezier(.2, .6, .2, 1); }
+:root[data-family="field"] .metric-value .hot,
+:root[data-family="field"] .morph-value .hot { padding: 0 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-family="field"] .hot { animation: none; }
+  :root[data-family="field"] * { transition: none !important; }
+}
+
+/* ═══ Gallery ═══ */
+:root[data-family="field"] .gallery-page { background: var(--bg); color: var(--text); }
+:root[data-family="field"] .gallery-header { border-bottom: 1px solid var(--rule); padding: 30px 0 18px; align-items: flex-end; }
+:root[data-family="field"] .gallery-title-sep { display: none; }
+:root[data-family="field"] .gallery-title { display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+:root[data-family="field"] .gallery-title-name {
+  font-family: var(--font-serif); font-weight: 300; font-size: 44px; letter-spacing: -0.01em;
+  text-transform: none; color: var(--text); line-height: 1;
+}
+:root[data-family="field"] .gallery-meta { color: var(--muted); gap: 20px; }
+:root[data-family="field"] .gallery-empty { font-size: 16px; color: var(--muted); }
+:root[data-family="field"] .gallery-meta a { color: var(--text); }
+:root[data-family="field"] .gallery-meta a:hover { color: var(--hl-ink); background: var(--hl-bg); }
+:root[data-family="field"] .cell { border-top: 1px solid var(--rule); }
+:root[data-family="field"] .cell-number { color: var(--muted); }
+:root[data-family="field"] .cell.active .cell-number { color: var(--hl-ink); background: var(--hl-bg); padding: 0 2px; }
+:root[data-family="field"] .annotation {
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 0; color: var(--muted);
+  font-size: 13px; line-height: 1.4; padding: 9px 11px;
+}
+:root[data-family="field"] .annotation i { color: var(--hl-ink); background: var(--hl-bg); font-size: 16px; }
+:root[data-family="field"] .annotation-number { color: var(--muted); font-family: var(--font-mono); margin-bottom: 4px; }
+:root[data-family="field"] .detail-backdrop { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: none; }
+:root[data-family="field"] .detail-card { background: var(--bg); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
+:root[data-family="field"] .detail-view { background: var(--bg); border-right: 1px solid var(--rule); }
+:root[data-family="field"] .detail-number { font-size: 40px; color: var(--text); }
+:root[data-family="field"] .detail-heading { color: var(--muted); margin: 20px 0 6px; }
+:root[data-family="field"] .detail-row { border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent); padding: 4px 0 3px; align-items: baseline; }
+:root[data-family="field"] .detail-row span:first-child { color: var(--muted); }
+:root[data-family="field"] .detail-row span:last-child { font-size: 14px; color: var(--text); }
+:root[data-family="field"] .detail-close { color: var(--muted); font-family: var(--font-mono); font-weight: 300; }
+:root[data-family="field"] .detail-close:hover { color: var(--text); }
+:root[data-family="field"] .gallery-meta .theme-switch .toggle-btn { padding: 5px 10px 4px; }
+:root[data-family="field"] :is(.admin-card, .admin-card input) { border-radius: 0; }
+:root[data-family="field"] .admin-card input { background: transparent; color: var(--text); border-color: var(--rule); font-family: var(--font-mono); }
+:root[data-family="field"] .replay-trail { background: var(--bg); }
